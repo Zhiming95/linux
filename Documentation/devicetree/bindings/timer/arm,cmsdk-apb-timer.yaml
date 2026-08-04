@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/timer/arm,cmsdk-apb-timer.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: ARM CMSDK APB timer
+
+maintainers:
+  - Cangyao BSP maintainers <linux-riscv@lists.infradead.org>
+
+description: >
+  The APB timer of the ARM Cortex-M System Design Kit (CMSDK), documented in
+  the Cortex-M System Design Kit Technical Reference Manual (ARM DDI0479C).
+  It is a 32-bit down counter with a reload register and a single interrupt
+  raised when the counter transitions from one to zero.
+
+properties:
+  compatible:
+    const: arm,cmsdk-apb-timer
+
+  reg:
+    maxItems: 1
+
+  interrupts:
+    maxItems: 1
+
+  clocks:
+    maxItems: 1
+    description: The PCLK input driving the counter.
+
+  clock-names:
+    const: pclk
+
+required:
+  - compatible
+  - reg
+  - clocks
+
+additionalProperties: false
+
+examples:
+  - |
+    timer@feaf0000 {
+        compatible = "arm,cmsdk-apb-timer";
+        reg = <0xfeaf0000 0x1000>;
+        interrupts = <336 4>;
+        clocks = <&timclk>;
+        clock-names = "pclk";
+    };
+
+...
