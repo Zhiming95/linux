@@ -430,7 +430,7 @@ config AIROHA_WATCHDOG
 
 config ARM_SP805_WATCHDOG
 	tristate "ARM SP805 Watchdog"
-	depends on (ARM || ARM64 || COMPILE_TEST) && ARM_AMBA
+	depends on (ARM || ARM64 || ARCH_CANGYAO || COMPILE_TEST) && ARM_AMBA
 	select WATCHDOG_CORE
 	help
 	  ARM Primecell SP805 Watchdog timer. This will reboot your system when
