@@ -12,6 +12,16 @@ config ARCH_ANLOGIC
 	help
 	  This enables support for Anlogic SoC platform hardware.
 
+config ARCH_CANGYAO
+	bool "Cangyao SoCs"
+	select ARM_AMBA
+	help
+	  This enables support for Cangyao SoC platform hardware,
+	  including the Cangyao RV64 SoC.  The SoC integrates a number
+	  of ARM PrimeCell peripherals (PL022 SSP, PL330 DMAC, SP805
+	  watchdog) alongside SiFive GPIO/PWM and Freescale-compatible
+	  I2C controllers.
+
 config ARCH_ESWIN
 	bool "ESWIN SoCs"
 	help
