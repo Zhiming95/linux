@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/*
+ * Board device tree for the QEMU "cangyao-rv64" machine.
+ *
+ * The memory layout below is fixed and only matches the default machine
+ * geometry: -smp is pinned by the model (min == default == max == 8) but
+ * -m is not, so this DTB is only valid for the default 4 GiB.  QEMU splits
+ * RAM into a low window at CANGYAO_RV64_RAM (0x90000000, capped at
+ * CANGYAO_RV64_RAM_LOW_SIZE = 0x6b000000) and a high window at
+ * CANGYAO_RV64_RAM_HIGH_BASE (0x100000000) holding the remainder.
+ */
+
+/dts-v1/;
+
+#include "cangyao-soc.dtsi"
+
+/ {
+	model = "cangyao-rv64";
+	compatible = "cangyao,rv64";
+
+	aliases {
+		serial0 = &uart0;
+		serial1 = &uart1;
+		serial2 = &uart2;
+		serial3 = &uart3;
+		serial4 = &uart4;
+		serial5 = &uart5;
+		serial6 = &uart6;
+		serial7 = &uart7;
+		serial8 = &uart8;
+		serial9 = &uart9;
+		i2c0 = &i2c0;
+		i2c1 = &i2c1;
+		i2c2 = &i2c2;
+		i2c3 = &i2c3;
+		i2c4 = &i2c4;
+		i2c5 = &i2c5;
+		i2c6 = &i2c6;
+		i2c7 = &i2c7;
+		i2c8 = &i2c8;
+		spi0 = &spi0;
+		spi1 = &spi1;
+		spi2 = &spi2;
+		spi3 = &spi3;
+		spi4 = &spi4;
+		spi5 = &spi5;
+		ethernet0 = &gem0;
+		ethernet1 = &gem1;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@90000000 {
+		device_type = "memory";
+		reg = <0x0 0x90000000 0x0 0x6b000000>;
+	};
+
+	memory@100000000 {
+		device_type = "memory";
+		reg = <0x1 0x00000000 0x0 0x90000000>;
+	};
+};
+
+/*
+ * "status" states whether a block is present and usable on this board, not
+ * whether a test currently drives it.  The machine instantiates all nine
+ * imx.i2c controllers and all six PL022 cells, so every one of them is
+ * enabled here and the SoC dtsi keeps its "disabled" defaults for reuse by
+ * boards that do not wire them out.
+ *
+ * Which of them the gate actually exercises is a separate matter, recorded
+ * here so the two are not confused:
+ *
+ *  - i2c3 is the only adapter with a slave behind it, supplied on the QEMU
+ *    command line (-device i2c-ddc,bus=i2c-bus.3, EDID responder at 0x50),
+ *    so it is the only one whose transfers are driven from user space.
+ *  - No SPI slave is described on any bus.  QEMU's PL022 model
+ *    (hw/ssi/pl022.c) never drives chip-select, so an SSI peripheral such as
+ *    m25p80 stays permanently selected (cs_polarity == SSI_CS_LOW with
+ *    cs == 0) and cannot frame consecutive commands; spi-nor probing fails
+ *    while parsing SFDP.  Only the controllers themselves are verified.
+ */
+&i2c0 {
+	status = "okay";
+};
+
+&i2c1 {
+	status = "okay";
+};
+
+&i2c2 {
+	status = "okay";
+};
+
+&i2c3 {
+	status = "okay";
+};
+
+&i2c4 {
+	status = "okay";
+};
+
+&i2c5 {
+	status = "okay";
+};
+
+&i2c6 {
+	status = "okay";
+};
+
+&i2c7 {
+	status = "okay";
+};
+
+&i2c8 {
+	status = "okay";
+};
+
+&spi0 {
+	status = "okay";
+};
+
+&spi1 {
+	status = "okay";
+};
+
+&spi2 {
+	status = "okay";
+};
+
+&spi3 {
+	status = "okay";
+};
+
+&spi4 {
+	status = "okay";
+};
+
+&spi5 {
+	status = "okay";
+};

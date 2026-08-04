@@ -3,6 +3,7 @@ subdir-y += allwinner
 subdir-y += andes
 subdir-y += anlogic
 subdir-y += canaan
+subdir-y += cangyao
 subdir-y += eswin
 subdir-y += microchip
 subdir-y += renesas

@@ -1,0 +1,1352 @@
+// SPDX-License-Identifier: (GPL-2.0 OR MIT)
+/*
+ * Device tree source for the Cangyao RV64 SoC.
+ *
+ * Every reg range, interrupt number and clock rate below is transcribed
+ * from the hardware contract implemented by the QEMU machine model in
+ * hw/riscv/cangyao_rv64.c.  The reference dump used for verification is
+ * produced with:
+ *
+ *   qemu-system-riscv64 -machine cangyao-rv64,dumpdtb=cangyao-gen.dtb
+ *
+ * Deviations from that dump are deliberate and are called out inline;
+ * they exist because the dump is not a valid Linux device tree.
+ */
+
+/ {
+	compatible = "cangyao,rv64";
+	model = "cangyao-rv64";
+	#address-cells = <2>;
+	#size-cells = <2>;
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		timebase-frequency = <10000000>;
+
+		cpu0: cpu@0 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <0>;
+			status = "okay";
+			mmu-type = "riscv,sv48";
+			riscv,isa-base = "rv64i";
+			riscv,isa = "rv64imafdcv_zic64b_ziccamoa_ziccif_zicclsm_ziccrse_zicntr_zicsr_zifencei_zihpm_za64rs_zca_zba_zbb_zbs_zve32f_zve32x_zve64f_zve64d_zve64x_sdtrig_shcounterenw_shgatpa_shtvala_shvsatpa_shvstvala_shvstvecd_smaia_ssaia_ssccptr_sscounterenw_ssstrict_sstvala_sstvecd_ssu64xl";
+			riscv,isa-extensions =
+				"i", "m", "a", "f", "d", "c", "v", "zic64b", "ziccamoa", "ziccif",
+				"zicclsm", "ziccrse", "zicntr", "zicsr", "zifencei", "zihpm",
+				"za64rs", "zca", "zba", "zbb", "zbs", "zve32f", "zve32x", "zve64f",
+				"zve64d", "zve64x", "sdtrig", "shcounterenw", "shgatpa", "shtvala",
+				"shvsatpa", "shvstvala", "shvstvecd", "smaia", "ssaia", "ssccptr",
+				"sscounterenw", "ssstrict", "sstvala", "sstvecd", "ssu64xl";
+			riscv,vlen-bits = <256>;
+
+			cpu0_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+
+		cpu1: cpu@1 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <1>;
+			status = "okay";
+			mmu-type = "riscv,sv48";
+			riscv,isa-base = "rv64i";
+			riscv,isa = "rv64imafdcv_zic64b_ziccamoa_ziccif_zicclsm_ziccrse_zicntr_zicsr_zifencei_zihpm_za64rs_zca_zba_zbb_zbs_zve32f_zve32x_zve64f_zve64d_zve64x_sdtrig_shcounterenw_shgatpa_shtvala_shvsatpa_shvstvala_shvstvecd_smaia_ssaia_ssccptr_sscounterenw_ssstrict_sstvala_sstvecd_ssu64xl";
+			riscv,isa-extensions =
+				"i", "m", "a", "f", "d", "c", "v", "zic64b", "ziccamoa", "ziccif",
+				"zicclsm", "ziccrse", "zicntr", "zicsr", "zifencei", "zihpm",
+				"za64rs", "zca", "zba", "zbb", "zbs", "zve32f", "zve32x", "zve64f",
+				"zve64d", "zve64x", "sdtrig", "shcounterenw", "shgatpa", "shtvala",
+				"shvsatpa", "shvstvala", "shvstvecd", "smaia", "ssaia", "ssccptr",
+				"sscounterenw", "ssstrict", "sstvala", "sstvecd", "ssu64xl";
+			riscv,vlen-bits = <256>;
+
+			cpu1_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+
+		cpu2: cpu@2 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <2>;
+			status = "okay";
+			mmu-type = "riscv,sv48";
+			riscv,isa-base = "rv64i";
+			riscv,isa = "rv64imafdcv_zic64b_ziccamoa_ziccif_zicclsm_ziccrse_zicntr_zicsr_zifencei_zihpm_za64rs_zca_zba_zbb_zbs_zve32f_zve32x_zve64f_zve64d_zve64x_sdtrig_shcounterenw_shgatpa_shtvala_shvsatpa_shvstvala_shvstvecd_smaia_ssaia_ssccptr_sscounterenw_ssstrict_sstvala_sstvecd_ssu64xl";
+			riscv,isa-extensions =
+				"i", "m", "a", "f", "d", "c", "v", "zic64b", "ziccamoa", "ziccif",
+				"zicclsm", "ziccrse", "zicntr", "zicsr", "zifencei", "zihpm",
+				"za64rs", "zca", "zba", "zbb", "zbs", "zve32f", "zve32x", "zve64f",
+				"zve64d", "zve64x", "sdtrig", "shcounterenw", "shgatpa", "shtvala",
+				"shvsatpa", "shvstvala", "shvstvecd", "smaia", "ssaia", "ssccptr",
+				"sscounterenw", "ssstrict", "sstvala", "sstvecd", "ssu64xl";
+			riscv,vlen-bits = <256>;
+
+			cpu2_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+
+		cpu3: cpu@3 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <3>;
+			status = "okay";
+			mmu-type = "riscv,sv48";
+			riscv,isa-base = "rv64i";
+			riscv,isa = "rv64imafdcv_zic64b_ziccamoa_ziccif_zicclsm_ziccrse_zicntr_zicsr_zifencei_zihpm_za64rs_zca_zba_zbb_zbs_zve32f_zve32x_zve64f_zve64d_zve64x_sdtrig_shcounterenw_shgatpa_shtvala_shvsatpa_shvstvala_shvstvecd_smaia_ssaia_ssccptr_sscounterenw_ssstrict_sstvala_sstvecd_ssu64xl";
+			riscv,isa-extensions =
+				"i", "m", "a", "f", "d", "c", "v", "zic64b", "ziccamoa", "ziccif",
+				"zicclsm", "ziccrse", "zicntr", "zicsr", "zifencei", "zihpm",
+				"za64rs", "zca", "zba", "zbb", "zbs", "zve32f", "zve32x", "zve64f",
+				"zve64d", "zve64x", "sdtrig", "shcounterenw", "shgatpa", "shtvala",
+				"shvsatpa", "shvstvala", "shvstvecd", "smaia", "ssaia", "ssccptr",
+				"sscounterenw", "ssstrict", "sstvala", "sstvecd", "ssu64xl";
+			riscv,vlen-bits = <256>;
+
+			cpu3_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+
+		cpu4: cpu@4 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <4>;
+			status = "okay";
+			mmu-type = "riscv,sv48";
+			riscv,isa-base = "rv64i";
+			riscv,isa = "rv64imafdc_zic64b_ziccamoa_ziccif_zicclsm_ziccrse_zicntr_zicsr_zifencei_zihpm_za64rs_zca_zba_zbb_zbs_sdtrig_shcounterenw_shgatpa_shtvala_shvsatpa_shvstvala_shvstvecd_smaia_ssaia_ssccptr_sscounterenw_ssstrict_sstvala_sstvecd_ssu64xl";
+			riscv,isa-extensions =
+				"i", "m", "a", "f", "d", "c", "zic64b", "ziccamoa", "ziccif",
+				"zicclsm", "ziccrse", "zicntr", "zicsr", "zifencei", "zihpm",
+				"za64rs", "zca", "zba", "zbb", "zbs", "sdtrig", "shcounterenw",
+				"shgatpa", "shtvala", "shvsatpa", "shvstvala", "shvstvecd", "smaia",
+				"ssaia", "ssccptr", "sscounterenw", "ssstrict", "sstvala",
+				"sstvecd", "ssu64xl";
+
+			cpu4_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+
+		cpu5: cpu@5 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <5>;
+			status = "okay";
+			mmu-type = "riscv,sv48";
+			riscv,isa-base = "rv64i";
+			riscv,isa = "rv64imafdc_zic64b_ziccamoa_ziccif_zicclsm_ziccrse_zicntr_zicsr_zifencei_zihpm_za64rs_zca_zba_zbb_zbs_sdtrig_shcounterenw_shgatpa_shtvala_shvsatpa_shvstvala_shvstvecd_smaia_ssaia_ssccptr_sscounterenw_ssstrict_sstvala_sstvecd_ssu64xl";
+			riscv,isa-extensions =
+				"i", "m", "a", "f", "d", "c", "zic64b", "ziccamoa", "ziccif",
+				"zicclsm", "ziccrse", "zicntr", "zicsr", "zifencei", "zihpm",
+				"za64rs", "zca", "zba", "zbb", "zbs", "sdtrig", "shcounterenw",
+				"shgatpa", "shtvala", "shvsatpa", "shvstvala", "shvstvecd", "smaia",
+				"ssaia", "ssccptr", "sscounterenw", "ssstrict", "sstvala",
+				"sstvecd", "ssu64xl";
+
+			cpu5_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+
+		cpu6: cpu@6 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <6>;
+			status = "okay";
+			mmu-type = "riscv,sv48";
+			riscv,isa-base = "rv64i";
+			riscv,isa = "rv64imafdc_zic64b_ziccamoa_ziccif_zicclsm_ziccrse_zicntr_zicsr_zifencei_zihpm_za64rs_zca_zba_zbb_zbs_sdtrig_shcounterenw_shgatpa_shtvala_shvsatpa_shvstvala_shvstvecd_smaia_ssaia_ssccptr_sscounterenw_ssstrict_sstvala_sstvecd_ssu64xl";
+			riscv,isa-extensions =
+				"i", "m", "a", "f", "d", "c", "zic64b", "ziccamoa", "ziccif",
+				"zicclsm", "ziccrse", "zicntr", "zicsr", "zifencei", "zihpm",
+				"za64rs", "zca", "zba", "zbb", "zbs", "sdtrig", "shcounterenw",
+				"shgatpa", "shtvala", "shvsatpa", "shvstvala", "shvstvecd", "smaia",
+				"ssaia", "ssccptr", "sscounterenw", "ssstrict", "sstvala",
+				"sstvecd", "ssu64xl";
+
+			cpu6_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+
+		cpu7: cpu@7 {
+			compatible = "riscv";
+			device_type = "cpu";
+			reg = <7>;
+			status = "okay";
+			mmu-type = "riscv,sv48";
+			riscv,isa-base = "rv64i";
+			riscv,isa = "rv64imafdc_zic64b_ziccamoa_ziccif_zicclsm_ziccrse_zicntr_zicsr_zifencei_zihpm_za64rs_zca_zba_zbb_zbs_sdtrig_shcounterenw_shgatpa_shtvala_shvsatpa_shvstvala_shvstvecd_smaia_ssaia_ssccptr_sscounterenw_ssstrict_sstvala_sstvecd_ssu64xl";
+			riscv,isa-extensions =
+				"i", "m", "a", "f", "d", "c", "zic64b", "ziccamoa", "ziccif",
+				"zicclsm", "ziccrse", "zicntr", "zicsr", "zifencei", "zihpm",
+				"za64rs", "zca", "zba", "zbb", "zbs", "sdtrig", "shcounterenw",
+				"shgatpa", "shtvala", "shvsatpa", "shvstvala", "shvstvecd", "smaia",
+				"ssaia", "ssccptr", "sscounterenw", "ssstrict", "sstvala",
+				"sstvecd", "ssu64xl";
+
+			cpu7_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+
+		/*
+		 * NOTE: the QEMU-generated dump points each cpu-map core at the
+		 * per-hart interrupt-controller phandle instead of the cpu node,
+		 * which makes Linux topology parsing fail.  Point at the cpu
+		 * nodes, as the cpu-map binding requires.
+		 */
+		cpu-map {
+			cluster0 {
+				core0 {
+					cpu = <&cpu0>;
+				};
+				core1 {
+					cpu = <&cpu1>;
+				};
+				core2 {
+					cpu = <&cpu2>;
+				};
+				core3 {
+					cpu = <&cpu3>;
+				};
+			};
+			cluster1 {
+				core0 {
+					cpu = <&cpu4>;
+				};
+				core1 {
+					cpu = <&cpu5>;
+				};
+				core2 {
+					cpu = <&cpu6>;
+				};
+				core3 {
+					cpu = <&cpu7>;
+				};
+			};
+		};
+	};
+
+	/*
+	 * QEMU drives the CMSDK timer pclk, the CMSDK watchdog wdogclk and
+	 * the SiFive PWM clock-frequency all from CANGYAO_RV64_TIMEBASE_FREQ
+	 * (10 MHz).  The same rate is reused as the AMBA apb_pclk and as the
+	 * PL022 / I2C functional clock; QEMU models no bus timing for those,
+	 * so the rate only affects divider programming, not behaviour.
+	 *
+	 * PROVISIONAL: for the timer, watchdog and PWM the 10 MHz figure is
+	 * the rate the model actually drives.  For every other consumer it is
+	 * a reuse of that timebase rather than a value derived from a real
+	 * clock tree, so it is not a hardware fact and must be replaced once
+	 * the SoC clock tree is known.  Do not treat this rate as part of the
+	 * settled hardware contract.
+	 */
+	apb_pclk: apb-pclk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <10000000>;
+		clock-output-names = "apb_pclk";
+	};
+
+	gem_pclk: gem-pclk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <25000000>;
+	};
+
+	gem_txrx_clk: gem-txrx-clk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <125000000>;
+	};
+
+	soc {
+		compatible = "simple-bus";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		mswi: mswi@2000000 {
+			compatible = "riscv,aclint-mswi";
+			reg = <0x0 0x2000000 0x0 0x4000>;
+			interrupts-extended = <&cpu0_intc 3 &cpu1_intc 3 &cpu2_intc 3 &cpu3_intc 3 &cpu4_intc 3 &cpu5_intc 3 &cpu6_intc 3 &cpu7_intc 3>;
+			interrupt-controller;
+			#interrupt-cells = <0>;
+		};
+
+		mtimer: mtimer@200bff8 {
+			compatible = "riscv,aclint-mtimer";
+			reg = <0x0 0x200bff8 0x0 0x8>,
+			      <0x0 0x2004000 0x0 0x7ff8>;
+			reg-names = "mtime", "mtimecmp";
+			interrupts-extended = <&cpu0_intc 7 &cpu1_intc 7 &cpu2_intc 7 &cpu3_intc 7 &cpu4_intc 7 &cpu5_intc 7 &cpu6_intc 7 &cpu7_intc 7>;
+		};
+
+		imsic_m: interrupt-controller@c000000 {
+			compatible = "qemu,imsics", "riscv,imsics";
+			reg = <0x0 0xc000000 0x0 0x8000>;
+			interrupts-extended = <&cpu0_intc 11 &cpu1_intc 11 &cpu2_intc 11 &cpu3_intc 11 &cpu4_intc 11 &cpu5_intc 11 &cpu6_intc 11 &cpu7_intc 11>;
+			interrupt-controller;
+			msi-controller;
+			#interrupt-cells = <0>;
+			#msi-cells = <0>;
+			riscv,num-ids = <255>;
+			riscv,guest-index-bits = <0>;
+		};
+
+		imsic_s: interrupt-controller@c080000 {
+			compatible = "qemu,imsics", "riscv,imsics";
+			reg = <0x0 0xc080000 0x0 0x40000>;
+			interrupts-extended = <&cpu0_intc 9 &cpu1_intc 9 &cpu2_intc 9 &cpu3_intc 9 &cpu4_intc 9 &cpu5_intc 9 &cpu6_intc 9 &cpu7_intc 9>;
+			interrupt-controller;
+			msi-controller;
+			#interrupt-cells = <0>;
+			#msi-cells = <0>;
+			riscv,num-ids = <255>;
+			riscv,guest-index-bits = <3>;
+		};
+
+		aplic_m: interrupt-controller@d000000 {
+			compatible = "qemu,aplic", "riscv,aplic";
+			reg = <0x0 0xd000000 0x0 0x80000>;
+			msi-parent = <&imsic_m>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+			#address-cells = <0>;
+			riscv,num-sources = <512>;
+			riscv,children = <&aplic_s>;
+			riscv,delegation = <&aplic_s 1 512>;
+		};
+
+		aplic_s: interrupt-controller@d080000 {
+			compatible = "qemu,aplic", "riscv,aplic";
+			reg = <0x0 0xd080000 0x0 0x80000>;
+			msi-parent = <&imsic_s>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+			#address-cells = <0>;
+			riscv,num-sources = <512>;
+		};
+
+		/* UART0 + UART1-9: 16550 clocked at 3686400 Hz by the QEMU model. */
+		uart0: serial@fd890000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfd890000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <156 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart1: serial@feb40000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb40000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <379 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart2: serial@feb41000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb41000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <380 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart3: serial@feb42000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb42000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <381 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart4: serial@feb43000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb43000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <382 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart5: serial@feb44000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb44000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <383 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart6: serial@feb45000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb45000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <384 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart7: serial@feb46000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb46000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <385 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart8: serial@feb47000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb47000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <386 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		uart9: serial@feb48000 {
+			compatible = "ns16550a";
+			reg = <0x0 0xfeb48000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <387 4>;
+			clock-frequency = <3686400>;
+			reg-shift = <0>;
+			reg-io-width = <4>;
+		};
+
+		/*
+		 * I2C0-8.  i2c-imx requires a functional clock (devm_clk_get_enabled
+		 * with a NULL con-id); the QEMU dump has none, so apb_pclk is used.
+		 * Controllers are left disabled and enabled per board as slaves are
+		 * attached, so an empty bus does not advertise a bogus adapter.
+		 */
+		i2c0: i2c@fd880000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfd880000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <157 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c1: i2c@fea90000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfea90000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <333 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c2: i2c@fea91000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfea91000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <334 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c3: i2c@fea92000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfea92000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <335 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c4: i2c@fea93000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfea93000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <336 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c5: i2c@fea94000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfea94000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <337 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c6: i2c@fec80000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfec80000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <408 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c7: i2c@fec81000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfec81000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <409 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c8: i2c@fec82000 {
+			compatible = "fsl,imx27-i2c", "fsl,imx21-i2c";
+			reg = <0x0 0xfec82000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <410 4>;
+			clocks = <&apb_pclk>;
+			clock-frequency = <100000>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		/*
+		 * SPI0-5.  QEMU instantiates PL022 cells (PrimeCell id 0x00041022),
+		 * so the amba fallback and the mandatory apb_pclk are added here.
+		 * The QEMU PL022 model drives no chip-select line; slaves attached
+		 * on the SSI bus answer unconditionally, hence no cs-gpios.
+		 */
+		spi0: spi@feb00000 {
+			compatible = "arm,pl022", "arm,primecell";
+			reg = <0x0 0xfeb00000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <373 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "sspclk", "apb_pclk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		spi1: spi@feb01000 {
+			compatible = "arm,pl022", "arm,primecell";
+			reg = <0x0 0xfeb01000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <374 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "sspclk", "apb_pclk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		spi2: spi@feb02000 {
+			compatible = "arm,pl022", "arm,primecell";
+			reg = <0x0 0xfeb02000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <375 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "sspclk", "apb_pclk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		spi3: spi@feb03000 {
+			compatible = "arm,pl022", "arm,primecell";
+			reg = <0x0 0xfeb03000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <376 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "sspclk", "apb_pclk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		spi4: spi@feb04000 {
+			compatible = "arm,pl022", "arm,primecell";
+			reg = <0x0 0xfeb04000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <377 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "sspclk", "apb_pclk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		spi5: spi@fecc1000 {
+			compatible = "arm,pl022", "arm,primecell";
+			reg = <0x0 0xfecc1000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <378 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "sspclk", "apb_pclk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		/*
+		 * WDT0-4.  Linux has no "arm,cmsdk-apb-watchdog" driver, but the
+		 * CMSDK APB watchdog is register-compatible with the SP805 and the
+		 * QEMU model reports PrimeCell id 0x001bb824, which is exactly the
+		 * id sp805_wdt matches on.  Bind it as an SP805 PrimeCell.
+		 */
+		wdt0: watchdog@feb05000 {
+			compatible = "arm,sp805", "arm,primecell";
+			reg = <0x0 0xfeb05000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <368 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "wdog_clk", "apb_pclk";
+		};
+
+		wdt1: watchdog@feb06000 {
+			compatible = "arm,sp805", "arm,primecell";
+			reg = <0x0 0xfeb06000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <369 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "wdog_clk", "apb_pclk";
+		};
+
+		wdt2: watchdog@feb07000 {
+			compatible = "arm,sp805", "arm,primecell";
+			reg = <0x0 0xfeb07000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <370 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "wdog_clk", "apb_pclk";
+		};
+
+		wdt3: watchdog@feb08000 {
+			compatible = "arm,sp805", "arm,primecell";
+			reg = <0x0 0xfeb08000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <371 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "wdog_clk", "apb_pclk";
+		};
+
+		wdt4: watchdog@feb09000 {
+			compatible = "arm,sp805", "arm,primecell";
+			reg = <0x0 0xfeb09000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <372 4>;
+			clocks = <&apb_pclk>, <&apb_pclk>;
+			clock-names = "wdog_clk", "apb_pclk";
+		};
+
+		/*
+		 * TIMER0-29.  Driven by drivers/clocksource/timer-cmsdk-apb.c; the
+		 * pclk rate matches clock_set_hz(pclk, CANGYAO_RV64_TIMEBASE_FREQ).
+		 */
+		timer0: timer@feae0000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae0000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <338 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer1: timer@feae1000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae1000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <339 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer2: timer@feae2000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae2000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <340 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer3: timer@feae3000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae3000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <341 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer4: timer@feae4000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae4000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <342 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer5: timer@feae5000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae5000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <343 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer6: timer@feae6000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae6000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <344 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer7: timer@feae7000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae7000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <345 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer8: timer@feae8000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae8000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <346 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer9: timer@feae9000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeae9000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <347 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer10: timer@feaea000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaea000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <348 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer11: timer@feaeb000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaeb000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <349 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer12: timer@feaec000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaec000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <350 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer13: timer@feaed000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaed000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <351 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer14: timer@feaee000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaee000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <352 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer15: timer@feaef000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaef000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <353 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer16: timer@feaf0000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf0000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <354 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer17: timer@feaf1000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf1000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <355 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer18: timer@feaf2000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf2000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <356 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer19: timer@feaf3000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf3000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <357 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer20: timer@feaf4000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf4000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <358 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer21: timer@feaf5000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf5000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <359 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer22: timer@feaf6000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf6000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <360 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer23: timer@feaf7000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf7000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <361 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer24: timer@feaf8000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf8000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <362 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer25: timer@feaf9000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeaf9000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <363 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer26: timer@feafa000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeafa000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <364 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer27: timer@feafb000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeafb000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <365 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer28: timer@feafc000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeafc000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <366 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		timer29: timer@feafd000 {
+			compatible = "arm,cmsdk-apb-timer";
+			reg = <0x0 0xfeafd000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <367 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "pclk";
+		};
+
+		/*
+		 * GPIO0-4.  gpio-sifive derives ngpio from the number of parent
+		 * interrupts.  The QEMU model ORs all 32 pin interrupts into one
+		 * APLIC line (cangyao_rv64_connect_gpio_irqs), so only one line can
+		 * honestly be described here and each bank exposes 1 GPIO.
+		 */
+		gpio0: gpio@fd8a0000 {
+			compatible = "sifive,gpio0";
+			reg = <0x0 0xfd8a0000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <403 4>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpio1: gpio@fec20000 {
+			compatible = "sifive,gpio0";
+			reg = <0x0 0xfec20000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <404 4>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpio2: gpio@fec21000 {
+			compatible = "sifive,gpio0";
+			reg = <0x0 0xfec21000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <405 4>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpio3: gpio@fec22000 {
+			compatible = "sifive,gpio0";
+			reg = <0x0 0xfec22000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <406 4>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpio4: gpio@fec23000 {
+			compatible = "sifive,gpio0";
+			reg = <0x0 0xfec23000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <407 4>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		/* PWM0-15: QEMU sets clock-frequency = CANGYAO_RV64_TIMEBASE_FREQ. */
+		pwm0: pwm@fd8b0000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfd8b0000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <158 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm1: pwm@fd8b1000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfd8b1000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <159 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm2: pwm@fd8b2000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfd8b2000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <160 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm3: pwm@fd8b3000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfd8b3000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <161 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm4: pwm@febd0000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd0000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <162 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm5: pwm@febd1000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd1000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <163 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm6: pwm@febd2000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd2000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <164 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm7: pwm@febd3000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd3000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <165 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm8: pwm@febd4000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd4000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <166 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm9: pwm@febd5000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd5000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <167 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm10: pwm@febd6000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd6000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <168 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm11: pwm@febd7000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd7000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <169 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm12: pwm@febd8000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd8000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <170 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm13: pwm@febd9000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebd9000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <171 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm14: pwm@febda000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebda000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <172 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		pwm15: pwm@febdb000 {
+			compatible = "sifive,pwm0";
+			reg = <0x0 0xfebdb000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <173 4>;
+			clocks = <&apb_pclk>;
+			#pwm-cells = <3>;
+		};
+
+		/*
+		 * DMA0-2: PL330 PrimeCell id 0x00041330.  QEMU exposes 6 lines per
+		 * controller (abort + 5 events).
+		 */
+		dma0: dma-controller@fea10000 {
+			compatible = "arm,pl330", "arm,primecell";
+			reg = <0x0 0xfea10000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <50 4>, <51 4>, <52 4>, <53 4>, <54 4>, <55 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "apb_pclk";
+			#dma-cells = <1>;
+			dma-coherent;
+		};
+
+		dma1: dma-controller@fea30000 {
+			compatible = "arm,pl330", "arm,primecell";
+			reg = <0x0 0xfea30000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <56 4>, <57 4>, <58 4>, <59 4>, <60 4>, <61 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "apb_pclk";
+			#dma-cells = <1>;
+			dma-coherent;
+		};
+
+		dma2: dma-controller@fed10000 {
+			compatible = "arm,pl330", "arm,primecell";
+			reg = <0x0 0xfed10000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <62 4>, <63 4>, <64 4>, <65 4>, <66 4>, <67 4>;
+			clocks = <&apb_pclk>;
+			clock-names = "apb_pclk";
+			#dma-cells = <1>;
+			dma-coherent;
+		};
+
+		gem0: ethernet@fe1b0000 {
+			compatible = "cdns,gem";
+			reg = <0x0 0xfe1b0000 0x0 0x4000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <300 4>;
+			clocks = <&gem_pclk>, <&gem_pclk>, <&gem_txrx_clk>,
+				 <&gem_txrx_clk>;
+			clock-names = "pclk", "hclk", "tx_clk", "rx_clk";
+			dma-coherent;
+			#address-cells = <1>;
+			#size-cells = <0>;
+		};
+
+		gem1: ethernet@fe1c0000 {
+			compatible = "cdns,gem";
+			reg = <0x0 0xfe1c0000 0x0 0x4000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <301 4>;
+			clocks = <&gem_pclk>, <&gem_pclk>, <&gem_txrx_clk>,
+				 <&gem_txrx_clk>;
+			clock-names = "pclk", "hclk", "tx_clk", "rx_clk";
+			dma-coherent;
+			#address-cells = <1>;
+			#size-cells = <0>;
+		};
+
+		sata: ahci@fe210000 {
+			compatible = "generic-ahci";
+			reg = <0x0 0xfe210000 0x0 0x10000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <302 4>;
+			dma-coherent;
+		};
+
+		mmc0: mmc@fe2b0000 {
+			compatible = "arasan,sdhci-8.9a";
+			reg = <0x0 0xfe2b0000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <305 4>;
+			clocks = <&gem_pclk>, <&gem_pclk>;
+			clock-names = "clk_xin", "clk_ahb";
+		};
+
+		mmc1: mmc@fe2c0000 {
+			compatible = "arasan,sdhci-8.9a";
+			reg = <0x0 0xfe2c0000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <306 4>;
+			clocks = <&gem_pclk>, <&gem_pclk>;
+			clock-names = "clk_xin", "clk_ahb";
+		};
+
+		mmc2: mmc@fe2d0000 {
+			compatible = "arasan,sdhci-8.9a";
+			reg = <0x0 0xfe2d0000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <307 4>;
+			clocks = <&gem_pclk>, <&gem_pclk>;
+			clock-names = "clk_xin", "clk_ahb";
+		};
+
+		/*
+		 * USB0/USB1: the two TYPE_DWC2_USB controllers the machine wires
+		 * at CANGYAO_RV64_USB0/1 with APLIC sources 96/97.
+		 */
+		usb0: usb@fc000000 {
+			compatible = "snps,dwc2";
+			reg = <0x0 0xfc000000 0x0 0x11000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <96 4>;
+			dr_mode = "host";
+		};
+
+		usb1: usb@fc400000 {
+			compatible = "snps,dwc2";
+			reg = <0x0 0xfc400000 0x0 0x11000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <97 4>;
+			dr_mode = "host";
+		};
+
+		/*
+		 * No in-tree Linux driver matches "sifive,u74-otp" or the
+		 * "st,stm32f2xx-adc" variant QEMU advertises (only st,stm32f4-adc
+		 * and later exist).  The nodes stay so the reg windows remain
+		 * discoverable for register-level probing.
+		 */
+		otp: otp@fecc0000 {
+			compatible = "sifive,u74-otp";
+			reg = <0x0 0xfecc0000 0x0 0x1000>;
+		};
+
+		adc: adc@fec10000 {
+			compatible = "st,stm32f2xx-adc";
+			reg = <0x0 0xfec10000 0x0 0x1000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <401 4>;
+		};
+
+		poweroff: test@ff800000 {
+			compatible = "sifive,test0";
+			reg = <0x0 0xff800000 0x0 0x1000>;
+		};
+
+		pcie: pci@a40000000 {
+			compatible = "pci-host-ecam-generic";
+			device_type = "pci";
+			reg = <0xa 0x40000000 0x0 0x10000000>;
+			bus-range = <0x0 0xf>;
+			linux,pci-domain = <0>;
+			#address-cells = <3>;
+			#size-cells = <2>;
+			#interrupt-cells = <1>;
+			msi-parent = <&imsic_s>;
+			dma-coherent;
+			ranges = <0x01000000 0x0 0x00000000 0x0c 0x00000000 0x0 0x00010000>,
+				 <0x02000000 0x0 0x80000000 0x00 0x80000000 0x0 0x10000000>,
+				 <0x03000000 0xb 0x00000000 0x0b 0x00000000 0x1 0x00000000>;
+			interrupt-map-mask = <0x1800 0x0 0x0 0x7>;
+			interrupt-map = <0x0 0x0 0x0 0x1 &aplic_s 448 4>,
+					 <0x0 0x0 0x0 0x2 &aplic_s 449 4>,
+					 <0x0 0x0 0x0 0x3 &aplic_s 450 4>,
+					 <0x0 0x0 0x0 0x4 &aplic_s 451 4>,
+					 <0x800 0x0 0x0 0x1 &aplic_s 449 4>,
+					 <0x800 0x0 0x0 0x2 &aplic_s 450 4>,
+					 <0x800 0x0 0x0 0x3 &aplic_s 451 4>,
+					 <0x800 0x0 0x0 0x4 &aplic_s 448 4>,
+					 <0x1000 0x0 0x0 0x1 &aplic_s 450 4>,
+					 <0x1000 0x0 0x0 0x2 &aplic_s 451 4>,
+					 <0x1000 0x0 0x0 0x3 &aplic_s 448 4>,
+					 <0x1000 0x0 0x0 0x4 &aplic_s 449 4>,
+					 <0x1800 0x0 0x0 0x1 &aplic_s 451 4>,
+					 <0x1800 0x0 0x0 0x2 &aplic_s 448 4>,
+					 <0x1800 0x0 0x0 0x3 &aplic_s 449 4>,
+					 <0x1800 0x0 0x0 0x4 &aplic_s 450 4>;
+		};
+	};
+};
