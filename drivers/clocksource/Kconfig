@@ -429,6 +429,18 @@ config ARMV7M_SYSTICK
 	help
 	  This option enables support for the ARMv7M system timer unit.
 
+config CMSDK_APB_TIMER
+	bool "ARM CMSDK APB timer support"
+	depends on ARCH_CANGYAO || COMPILE_TEST
+	depends on HAS_IOMEM
+	select TIMER_OF if OF
+	select CLKSRC_MMIO
+	help
+	  This option enables support for the APB timer of the ARM Cortex-M
+	  System Design Kit (CMSDK).  The block is registered as a
+	  free-running clocksource; platforms that already provide per-CPU
+	  clock event devices keep using those for tick generation.
+
 config ATMEL_PIT
 	bool "Atmel PIT support" if COMPILE_TEST
 	depends on HAS_IOMEM
