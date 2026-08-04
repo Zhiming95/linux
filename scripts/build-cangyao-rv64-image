@@ -1,0 +1,34 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0
+#
+# Build a Cangyao RV64 Linux Image in an out-of-tree output directory.
+#
+# Usage:
+#   CROSS_COMPILE=riscv64-unknown-linux-gnu- ./scripts/build-cangyao-rv64-image
+#   CROSS_COMPILE=/path/to/toolchain/bin/riscv64-linux-gnu- O=/tmp/cangyao-linux \
+#     ./scripts/build-cangyao-rv64-image
+#
+# CROSS_COMPILE is the required compiler prefix.  O selects the output directory
+# and defaults to build/cangyao-rv64 beneath this Linux source tree.
+
+set -eu
+
+source_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
+output_dir=${O:-"$source_dir/build/cangyao-rv64"}
+
+if [ -z "${CROSS_COMPILE:-}" ]; then
+	printf '%s\n' 'error: CROSS_COMPILE must name a RISC-V cross-compiler prefix' >&2
+	printf 'example: CROSS_COMPILE=riscv64-unknown-linux-gnu- %s\n' "$0" >&2
+	exit 2
+fi
+
+if ! command -v "${CROSS_COMPILE}gcc" >/dev/null 2>&1; then
+	printf 'error: compiler not found: %sgcc\n' "$CROSS_COMPILE" >&2
+	exit 2
+fi
+
+mkdir -p "$output_dir"
+output_dir=$(CDPATH='' cd -- "$output_dir" && pwd -P)
+
+exec make -C "$source_dir" O="$output_dir" ARCH=riscv \
+	CROSS_COMPILE="$CROSS_COMPILE" cangyao_rv64_defconfig Image
