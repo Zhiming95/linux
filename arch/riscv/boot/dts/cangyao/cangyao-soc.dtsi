@@ -1223,6 +1223,22 @@
 			dma-coherent;
 			#address-cells = <1>;
 			#size-cells = <0>;
+			phy-handle = <&gem0_phy>;
+
+			/*
+			 * The controller's internal PHY is pinned to MDIO
+			 * address 0 (cangyao_rv64.c sets "phy-addr" to 0 and
+			 * cadence_gem defaults "phy-connected" to true), and
+			 * it answers with Marvell id 0x0141/0x0CC2.
+			 *
+			 * No "phy-mode" is described even though
+			 * cdns,macb.yaml marks it required: the model
+			 * implements no link-mode behaviour at all, so any
+			 * value would be invented.  Known binding gap.
+			 */
+			gem0_phy: ethernet-phy@0 {
+				reg = <0>;
+			};
 		};
 
 		gem1: ethernet@fe1c0000 {
@@ -1236,6 +1252,12 @@
 			dma-coherent;
 			#address-cells = <1>;
 			#size-cells = <0>;
+			phy-handle = <&gem1_phy>;
+
+			/* Internal PHY at MDIO address 0; see gem0 above. */
+			gem1_phy: ethernet-phy@0 {
+				reg = <0>;
+			};
 		};
 
 		sata: ahci@fe210000 {
@@ -1311,8 +1333,21 @@
 			interrupts = <401 4>;
 		};
 
-		poweroff: test@ff800000 {
-			compatible = "sifive,test0";
+		/*
+		 * The finisher is a plain MMIO register block, so it is also a
+		 * "syscon": that is what lets the /reboot and /poweroff nodes
+		 * at root reach it through a regmap.
+		 *
+		 * It is deliberately not claimed as "sifive,test1".  QEMU's
+		 * hw/misc/sifive_test.c registers one type with no variant
+		 * property and no version register, so there is no test1 part
+		 * to describe.
+		 *
+		 * The label is "test", not "poweroff": /poweroff is now a real
+		 * node of its own at root and the two must not be confused.
+		 */
+		test: test@ff800000 {
+			compatible = "sifive,test0", "syscon";
 			reg = <0x0 0xff800000 0x0 0x1000>;
 		};
 
@@ -1320,7 +1355,12 @@
 			compatible = "pci-host-ecam-generic";
 			device_type = "pci";
 			reg = <0xa 0x40000000 0x0 0x10000000>;
-			bus-range = <0x0 0xf>;
+			/*
+			 * ECAM maps one bus per MiB (bus number at config
+			 * address bits 20-27), and the GPEX bridge decodes the
+			 * whole 256 MiB window, so 256 buses are reachable.
+			 */
+			bus-range = <0x0 0xff>;
 			linux,pci-domain = <0>;
 			#address-cells = <3>;
 			#size-cells = <2>;
@@ -1348,5 +1388,28 @@
 					 <0x1800 0x0 0x0 0x3 &aplic_s 449 4>,
 					 <0x1800 0x0 0x0 0x4 &aplic_s 450 4>;
 		};
+	};
+
+	/*
+	 * Reset and poweroff are reached through the test finisher above.
+	 * These are root-level nodes, not SoC peripherals: they describe no
+	 * register window of their own, only a command written into one.
+	 *
+	 * The values are the two commands the finisher implements, from
+	 * include/hw/misc/sifive_test.h: FINISHER_RESET (0x7777) requests a
+	 * system reset and FINISHER_PASS (0x5555) requests shutdown.
+	 */
+	reboot {
+		compatible = "syscon-reboot";
+		regmap = <&test>;
+		offset = <0x0>;
+		value = <0x7777>;
+	};
+
+	poweroff {
+		compatible = "syscon-poweroff";
+		regmap = <&test>;
+		offset = <0x0>;
+		value = <0x5555>;
 	};
 };
