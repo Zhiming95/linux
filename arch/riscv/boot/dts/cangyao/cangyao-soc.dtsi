@@ -1260,11 +1260,27 @@
 			};
 		};
 
-		sata: ahci@fe210000 {
+		sata0: ahci@fe210000 {
 			compatible = "generic-ahci";
 			reg = <0x0 0xfe210000 0x0 0x10000>;
 			interrupt-parent = <&aplic_s>;
 			interrupts = <302 4>;
+			dma-coherent;
+		};
+
+		sata1: ahci@fe220000 {
+			compatible = "generic-ahci";
+			reg = <0x0 0xfe220000 0x0 0x10000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <303 4>;
+			dma-coherent;
+		};
+
+		sata2: ahci@fe230000 {
+			compatible = "generic-ahci";
+			reg = <0x0 0xfe230000 0x0 0x10000>;
+			interrupt-parent = <&aplic_s>;
+			interrupts = <304 4>;
 			dma-coherent;
 		};
 
