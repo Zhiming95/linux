@@ -31,6 +31,15 @@ config STARFIVE_STARLINK_CACHE
 	help
 	  Support for the StarLink cache controller IP from StarFive.
 
+config STARSIX_CCACHE
+	bool "Starsix Composable Cache controller"
+	depends on ARCH_STARSIX
+	depends on 64BIT
+	select RISCV_DMA_NONCOHERENT
+	select RISCV_NONSTANDARD_CACHE_OPS
+	help
+	  Support for the composable cache controller on Starsix platforms.
+
 endif #CACHEMAINT_FOR_DMA
 
 menuconfig CACHEMAINT_FOR_HOTPLUG
