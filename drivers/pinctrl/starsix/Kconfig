@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+config PINCTRL_STARSIX_ZM7110
+	bool
+	select GENERIC_PINCTRL_GROUPS
+	select GENERIC_PINMUX_FUNCTIONS
+	select GENERIC_PINCONF
+	select GPIOLIB
+	select GPIOLIB_IRQCHIP
+	select OF_GPIO
+
+config PINCTRL_STARSIX_ZM7110_SYS
+	tristate "System pinctrl and GPIO driver for the Starsix ZM7110 SoC"
+	depends on SOC_STARSIX  || COMPILE_TEST
+	depends on OF
+	select PINCTRL_STARSIX_ZM7110
+	default SOC_STARSIX
+	help
+	  Say yes here to support system pin control on the Starsix ZM7110 SoC.
+	  This also provides an interface to the GPIO pins not used by other
+	  peripherals supporting inputs, outputs, configuring pull-up/pull-down
+	  and interrupts on input changes.

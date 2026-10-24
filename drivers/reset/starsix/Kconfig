@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+config RESET_STARSIX_ZM71X0
+	bool
+
+config RESET_STARSIX_ZM7110
+	bool "Starsix ZM7110 Reset Driver"
+	depends on CLK_STARSIX_ZM7110_SYS
+	select AUXILIARY_BUS
+	select RESET_STARSIX_ZM71X0
+	default ARCH_STARSIX
+	help
+	  This enables the reset controller driver for the Starsix ZM7110 SoC.
