@@ -22,3 +22,11 @@ config CLK_STARSIX_ZM7110_SYS
 	help
 	  Say yes here to support the system clock controller on the
 	  Starsix ZM7110 SoC.
+
+config CLK_STARSIX_ZM7110_AON
+	tristate "Starsix ZM7110 always-on clock support"
+	depends on CLK_STARSIX_ZM7110_SYS
+	default m if ARCH_STARSIX
+	help
+	  Say yes here to support the always-on clock controller on the
+	  Starsix ZM7110 SoC.

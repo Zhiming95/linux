@@ -104,6 +104,17 @@
 		};
 	};
 
+	gmac0_rgmii_rxin: gmac0-rgmii-rxin-clock {
+		compatible = "fixed-clock";
+		clock-output-names = "gmac0_rgmii_rxin";
+		#clock-cells = <0>;
+	};
+
+	gmac0_rmii_refin: gmac0-rmii-refin-clock {
+		compatible = "fixed-clock";
+		clock-output-names = "gmac0_rmii_refin";
+		#clock-cells = <0>;
+	};
 	gmac1_rgmii_rxin: gmac1-rgmii-rxin-clock {
 		compatible = "fixed-clock";
 		clock-output-names = "gmac1_rgmii_rxin";
@@ -149,6 +160,12 @@
 	osc: oscillator {
 		compatible = "fixed-clock";
 		clock-output-names = "osc";
+		#clock-cells = <0>;
+	};
+
+	rtc_osc: rtc-oscillator {
+		compatible = "fixed-clock";
+		clock-output-names = "rtc_osc";
 		#clock-cells = <0>;
 	};
 
@@ -207,6 +224,23 @@
 				      "i2srx_bclk_ext", "i2srx_lrck_ext",
 				      "tdm_ext", "mclk_ext",
 				      "pll0_out", "pll1_out", "pll2_out";
+			#clock-cells = <1>;
+			#reset-cells = <1>;
+		};
+
+		aoncrg: clock-controller@17000000 {
+			compatible = "starsix,zm7110-aoncrg";
+			reg = <0x0 0x17000000 0x0 0x10000>;
+			clocks = <&osc>, <&gmac0_rmii_refin>,
+				 <&gmac0_rgmii_rxin>,
+				 <&syscrg ZM7110_SYSCLK_STG_AXIAHB>,
+				 <&syscrg ZM7110_SYSCLK_APB_BUS>,
+				 <&syscrg ZM7110_SYSCLK_GMAC0_GTXCLK>,
+				 <&rtc_osc>;
+			clock-names = "osc", "gmac0_rmii_refin",
+				      "gmac0_rgmii_rxin", "stg_axiahb",
+				      "apb_bus", "gmac0_gtxclk",
+				      "rtc_osc";
 			#clock-cells = <1>;
 			#reset-cells = <1>;
 		};
