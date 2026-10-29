@@ -20,3 +20,15 @@ config PINCTRL_STARSIX_ZM7110_SYS
 	  This also provides an interface to the GPIO pins not used by other
 	  peripherals supporting inputs, outputs, configuring pull-up/pull-down
 	  and interrupts on input changes.
+
+config PINCTRL_STARSIX_ZM7110_AON
+	tristate "Always-on pinctrl and GPIO driver for the Starsix ZM7110 SoC"
+	depends on SOC_STARSIX  || COMPILE_TEST
+	depends on OF
+	select PINCTRL_STARSIX_ZM7110
+	default SOC_STARSIX
+	help
+	  Say yes here to support always-on pin control on the Starsix ZM7110 SoC.
+	  This also provides an interface to the GPIO pins not used by other
+	  peripherals supporting inputs, outputs, configuring pull-up/pull-down
+	  and interrupts on input changes.
