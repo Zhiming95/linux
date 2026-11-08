@@ -84,6 +84,9 @@
 &gmac1 {
 	phy-handle = <&phy1>;
 	phy-mode = "rgmii-id";
+	starsix,tx-use-rgmii-clk;
+	assigned-clocks = <&syscrg ZM7110_SYSCLK_GMAC1_TX>;
+	assigned-clock-parents = <&syscrg ZM7110_SYSCLK_GMAC1_RMII_RTX>;
 	status = "okay";
 
 	mdio {
@@ -93,6 +96,12 @@
 
 		phy1: ethernet-phy@0 {
 			reg = <0>;
+			motorcomm,tx-clk-adj-enabled;
+			motorcomm,tx-clk-100-inverted;
+			motorcomm,rx-clk-drv-microamp = <3970>;
+			motorcomm,rx-data-drv-microamp = <2910>;
+			rx-internal-delay-ps = <300>;
+			tx-internal-delay-ps = <0>;
 		};
 	};
 };
