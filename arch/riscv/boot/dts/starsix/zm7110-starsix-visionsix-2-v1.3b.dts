@@ -10,6 +10,8 @@
 	compatible = "starsix,visionsix-2-v1.3b", "starsix,zm7110";
 
 	aliases {
+		ethernet0 = &gmac0;
+		ethernet1 = &gmac1;
 		serial0 = &uart0;
 	};
 
@@ -33,6 +35,14 @@
 	clock-frequency = <74250000>;
 };
 
+&gmac0_rgmii_rxin {
+	clock-frequency = <125000000>;
+};
+
+&gmac0_rmii_refin {
+	clock-frequency = <50000000>;
+};
+
 &gmac1_rgmii_rxin {
 	clock-frequency = <125000000>;
 };
@@ -43,6 +53,48 @@
 
 &hdmitx0_pixelclk {
 	clock-frequency = <297000000>;
+};
+
+&gmac0 {
+	phy-handle = <&phy0>;
+	phy-mode = "rgmii-id";
+	starsix,tx-use-rgmii-clk;
+	assigned-clocks = <&aoncrg ZM7110_AONCLK_GMAC0_TX>;
+	assigned-clock-parents = <&aoncrg ZM7110_AONCLK_GMAC0_RMII_RTX>;
+	status = "okay";
+
+	mdio {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		compatible = "snps,dwmac-mdio";
+
+		phy0: ethernet-phy@0 {
+			reg = <0>;
+			motorcomm,tx-clk-adj-enabled;
+			motorcomm,tx-clk-100-inverted;
+			motorcomm,tx-clk-1000-inverted;
+			motorcomm,rx-clk-drv-microamp = <3970>;
+			motorcomm,rx-data-drv-microamp = <2910>;
+			rx-internal-delay-ps = <1500>;
+			tx-internal-delay-ps = <1500>;
+		};
+	};
+};
+
+&gmac1 {
+	phy-handle = <&phy1>;
+	phy-mode = "rgmii-id";
+	status = "okay";
+
+	mdio {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		compatible = "snps,dwmac-mdio";
+
+		phy1: ethernet-phy@0 {
+			reg = <0>;
+		};
+	};
 };
 
 &i2srx_bclk_ext {
