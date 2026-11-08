@@ -110,3 +110,15 @@
 	post-power-on-delay-ms = <200>;
 	status = "okay";
 };
+
+&pcie0 {
+	perst-gpios = <&sysgpio 26 GPIO_ACTIVE_LOW>;
+	phys = <&pciephy0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&pcie0_pins>;
+	status = "okay";
+};
+
+&pcie1 {
+	status = "disabled";
+};

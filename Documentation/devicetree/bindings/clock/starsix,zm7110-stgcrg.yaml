@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/clock/starsix,zm7110-stgcrg.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Starsix ZM7110 System-Top-Group Clock and Reset Generator
+
+maintainers:
+  - Hal Feng <hal.feng@starsixtech.com>
+
+properties:
+  compatible:
+    const: starsix,zm7110-stgcrg
+
+  reg:
+    maxItems: 1
+
+  clocks: true
+
+  clock-names: true
+
+  '#clock-cells':
+    const: 1
+
+  '#reset-cells':
+    const: 1
+
+required:
+  - compatible
+  - reg
+  - clocks
+  - clock-names
+  - '#clock-cells'
+  - '#reset-cells'
+
+additionalProperties: true
+
+...

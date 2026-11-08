@@ -28,4 +28,16 @@ config PCIE_STARFIVE_HOST
 	  If you choose to build this driver as module it will be dynamically
 	  linked and module will be called pcie-starfive.ko.
 
+config PCIE_STARSIX_HOST
+	tristate "Starsix ZM7110 PCIe host controller"
+	depends on PCI_MSI && OF
+	select PCIE_PLDA_HOST
+	help
+	  Say Y here if you want to support the Starsix ZM7110 PCIe controller
+	  in host mode. This controller is compatible with StarFive JH7110 and
+	  uses PLDA PCIe core.
+
+	  If you choose to build this driver as module it will be dynamically
+	  linked and module will be called pcie-starsix.ko.
+
 endmenu

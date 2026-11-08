@@ -30,3 +30,11 @@ config CLK_STARSIX_ZM7110_AON
 	help
 	  Say yes here to support the always-on clock controller on the
 	  Starsix ZM7110 SoC.
+
+config CLK_STARSIX_ZM7110_STG
+	bool "Starsix ZM7110 System-Top-Group clock support"
+	depends on CLK_STARSIX_ZM7110_SYS
+	select RESET_STARSIX_ZM7110 if RESET_CONTROLLER
+	help
+	  Say yes here to support the System-Top-Group clock controller
+	  on the Starsix ZM7110 SoC.

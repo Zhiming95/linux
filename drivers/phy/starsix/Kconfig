@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+config PHY_STARSIX_ZM7110_PCIE
+	tristate "Starsix ZM7110 PCIE 2.0/USB 3.0 PHY support"
+	depends on ARCH_STARSIX || COMPILE_TEST
+	depends on HAS_IOMEM
+	select GENERIC_PHY
+	help
+	  Enable this to support the Starsix ZM7110 PCIe 2.0 PHY,
+	  or used as USB 3.0 PHY.
+	  If M is selected, the module will be called
+	  phy-starsix-zm7110-pcie.ko.
