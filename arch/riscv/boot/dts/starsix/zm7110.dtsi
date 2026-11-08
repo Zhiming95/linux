@@ -5,6 +5,7 @@
  */
 
 #include <dt-bindings/clock/starsix,zm7110-crg.h>
+#include <dt-bindings/power/starsix,zm7110-pmu.h>
 #include <dt-bindings/reset/starsix,zm7110-crg.h>
 #include <dt-bindings/pinctrl/starsix,zm7110-pinctrl.h>
 
@@ -105,6 +106,12 @@
 		};
 	};
 
+	dvp_clk: dvp-clock {
+		compatible = "fixed-clock";
+		clock-output-names = "dvp_clk";
+		#clock-cells = <0>;
+	};
+
 	gmac0_rgmii_rxin: gmac0-rgmii-rxin-clock {
 		compatible = "fixed-clock";
 		clock-output-names = "gmac0_rgmii_rxin";
@@ -126,6 +133,12 @@
 	gmac1_rmii_refin: gmac1-rmii-refin-clock {
 		compatible = "fixed-clock";
 		clock-output-names = "gmac1_rmii_refin";
+		#clock-cells = <0>;
+	};
+
+	hdmitx0_pixelclk: hdmitx0-pixel-clock {
+		compatible = "fixed-clock";
+		clock-output-names = "hdmitx0_pixelclk";
 		#clock-cells = <0>;
 	};
 
@@ -371,6 +384,54 @@
 				      "rtc_osc";
 			#clock-cells = <1>;
 			#reset-cells = <1>;
+		};
+
+		aon_syscon: syscon@17010000 {
+			compatible = "starsix,zm7110-aon-syscon", "syscon";
+			reg = <0x0 0x17010000 0x0 0x1000>;
+			#power-domain-cells = <1>;
+		};
+
+		pwrc: power-controller@17030000 {
+			compatible = "starsix,zm7110-pmu";
+			reg = <0x0 0x17030000 0x0 0x10000>;
+			interrupts = <111>;
+			#power-domain-cells = <1>;
+		};
+
+		ispcrg: clock-controller@19810000 {
+			compatible = "starsix,zm7110-ispcrg";
+			reg = <0x0 0x19810000 0x0 0x10000>;
+			clocks = <&syscrg ZM7110_SYSCLK_ISP_TOP_CORE>,
+				 <&syscrg ZM7110_SYSCLK_ISP_TOP_AXI>,
+				 <&syscrg ZM7110_SYSCLK_NOC_BUS_ISP_AXI>,
+				 <&dvp_clk>;
+			clock-names = "isp_top_core", "isp_top_axi",
+				      "noc_bus_isp_axi", "dvp_clk";
+			resets = <&syscrg ZM7110_SYSRST_ISP_TOP>,
+				 <&syscrg ZM7110_SYSRST_ISP_TOP_AXI>,
+				 <&syscrg ZM7110_SYSRST_NOC_BUS_ISP_AXI>;
+			#clock-cells = <1>;
+			#reset-cells = <1>;
+			power-domains = <&pwrc ZM7110_PD_ISP>;
+		};
+
+		voutcrg: clock-controller@295c0000 {
+			compatible = "starsix,zm7110-voutcrg";
+			reg = <0x0 0x295c0000 0x0 0x10000>;
+			clocks = <&syscrg ZM7110_SYSCLK_VOUT_SRC>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_AHB>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_AXI>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_HDMITX0_MCLK>,
+				 <&syscrg ZM7110_SYSCLK_I2STX0_BCLK>,
+				 <&hdmitx0_pixelclk>;
+			clock-names = "vout_src", "vout_top_ahb",
+				      "vout_top_axi", "vout_top_hdmitx0_mclk",
+				      "i2stx0_bclk", "hdmitx0_pixelclk";
+			resets = <&syscrg ZM7110_SYSRST_VOUT_TOP_SRC>;
+			#clock-cells = <1>;
+			#reset-cells = <1>;
+			power-domains = <&pwrc ZM7110_PD_VOUT>;
 		};
 
 		sys_syscon: syscon@13030000 {
