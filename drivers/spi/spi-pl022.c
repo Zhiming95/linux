@@ -31,6 +31,7 @@
 #include <linux/dma-mapping.h>
 #include <linux/scatterlist.h>
 #include <linux/pm_runtime.h>
+#include <linux/reset.h>
 #include <linux/of.h>
 #include <linux/pinctrl/consumer.h>
 #include <linux/minmax.h>
@@ -1855,6 +1856,7 @@ static int pl022_probe(struct amba_device *adev, const struct amba_id *id)
 			dev_get_platdata(&adev->dev);
 	struct spi_controller *host;
 	struct pl022 *pl022 = NULL;	/*Data for this driver */
+	struct reset_control *rstc;
 	int status = 0;
 
 	dev_info(&adev->dev,
@@ -1923,6 +1925,13 @@ static int pl022_probe(struct amba_device *adev, const struct amba_id *id)
 	if (IS_ERR(pl022->clk)) {
 		status = PTR_ERR(pl022->clk);
 		dev_err(&adev->dev, "could not retrieve SSP/SPI bus clock\n");
+		goto err_no_clk;
+	}
+
+	/* A forced PrimeCell ID bypasses the AMBA ID-read reset handling. */
+	rstc = devm_reset_control_get_optional_shared_deasserted(dev, NULL);
+	if (IS_ERR(rstc)) {
+		status = PTR_ERR(rstc);
 		goto err_no_clk;
 	}
 
