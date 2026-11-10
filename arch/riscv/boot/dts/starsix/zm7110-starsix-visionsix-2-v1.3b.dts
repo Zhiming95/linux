@@ -214,3 +214,28 @@
 &pcie1 {
 	status = "disabled";
 };
+
+/*
+ * S19: onboard SPI NOR from fixed-master zm7110-common.dtsi flash@0.
+ * Partitions intentionally omitted because this stage has no verified layout.
+ * Explicit bus widths keep discovery and reads in 1-1-1 mode.
+ */
+&qspi {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	nor_flash: flash@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		bootph-pre-ram;
+		cdns,read-delay = <2>;
+		spi-max-frequency = <100000000>;
+		cdns,tshsl-ns = <1>;
+		cdns,tsd2d-ns = <1>;
+		cdns,tchsh-ns = <1>;
+		cdns,tslch-ns = <1>;
+		spi-rx-bus-width = <1>;
+		spi-tx-bus-width = <1>;
+	};
+};

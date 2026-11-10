@@ -23,7 +23,9 @@ allOf:
       properties:
         compatible:
           contains:
-            const: starfive,jh7110-qspi
+            anyOf:
+              - const: starfive,jh7110-qspi
+              - const: starsix,zm7110-qspi
     then:
       properties:
         resets:
@@ -86,6 +88,7 @@ properties:
               - intel,lgm-qspi
               - intel,socfpga-qspi
               - mobileye,eyeq5-ospi
+              - starsix,zm7110-qspi
               - starfive,jh7110-qspi
               - ti,am654-ospi
               - ti,k2g-qspi
