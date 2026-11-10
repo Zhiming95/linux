@@ -270,6 +270,22 @@
 				 <&syscrg ZM7110_SYSRST_WDT_CORE>;
 		};
 
+		/* S17: resource contract from fixed-master / S4 validation dtsi */
+		rtc: rtc@17040000 {
+			compatible = "starsix,zm7110-rtc";
+			reg = <0x0 0x17040000 0x0 0x10000>;
+			interrupts = <10>, <11>, <12>;
+			interrupt-names = "rtc_ms_pulse", "rtc_sec_pulse", "rtc";
+			clocks = <&aoncrg ZM7110_AONCLK_RTC_APB>,
+				 <&aoncrg ZM7110_AONCLK_RTC_CAL>;
+			clock-names = "pclk", "cal_clk";
+			resets = <&aoncrg ZM7110_AONRST_RTC_32K>,
+				 <&aoncrg ZM7110_AONRST_RTC_APB>,
+				 <&aoncrg ZM7110_AONRST_RTC_CAL>;
+			reset-names = "rst_osc", "rst_apb", "rst_cal";
+			status = "okay";
+		};
+
 		stg_syscon: syscon@10240000 {
 			compatible = "starsix,zm7110-stg-syscon", "syscon";
 			reg = <0x0 0x10240000 0x0 0x1000>;

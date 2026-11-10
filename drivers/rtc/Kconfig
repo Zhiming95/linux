@@ -1693,6 +1693,13 @@ config RTC_DRV_SUNXI
 	  If you say Y here you will get support for the RTC found on
 	  Allwinner A10/A20.
 
+config RTC_DRV_STARSIX
+	tristate "Starsix ZM7110 RTC"
+	depends on SOC_STARSIX || COMPILE_TEST
+	depends on COMMON_CLK && RESET_CONTROLLER
+	help
+	  Support the on-chip calendar RTC on Starsix ZM7110.
+
 config RTC_DRV_STARFIRE
 	bool "Starfire RTC"
 	depends on SPARC64
