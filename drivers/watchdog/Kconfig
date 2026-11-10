@@ -2141,6 +2141,15 @@ config STARFIVE_WATCHDOG
 	  Say Y here to support the watchdog of StarFive JH7100 and JH7110
 	  SoC. This driver can also be built as a module if choose M.
 
+config STARSIX_WATCHDOG
+	tristate "Starsix Watchdog support"
+	depends on ARCH_STARSIX || COMPILE_TEST
+	select WATCHDOG_CORE
+	default ARCH_STARSIX
+	help
+	  Say Y here to support the watchdog of Starsix ZM7110
+	  SoC. This driver can also be built as a module if choose M.
+
 # S390 Architecture
 
 config DIAG288_WATCHDOG

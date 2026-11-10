@@ -259,6 +259,17 @@
 			#reset-cells = <1>;
 		};
 
+		/* S16: resource contract from fixed-master zm7110.dtsi */
+		watchdog@13070000 {
+			compatible = "starsix,zm7110-wdt";
+			reg = <0x0 0x13070000 0x0 0x10000>;
+			clocks = <&syscrg ZM7110_SYSCLK_WDT_APB>,
+				 <&syscrg ZM7110_SYSCLK_WDT_CORE>;
+			clock-names = "apb", "core";
+			resets = <&syscrg ZM7110_SYSRST_WDT_APB>,
+				 <&syscrg ZM7110_SYSRST_WDT_CORE>;
+		};
+
 		stg_syscon: syscon@10240000 {
 			compatible = "starsix,zm7110-stg-syscon", "syscon";
 			reg = <0x0 0x10240000 0x0 0x1000>;
