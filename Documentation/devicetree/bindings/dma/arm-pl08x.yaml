@@ -12,6 +12,17 @@ maintainers:
 allOf:
   - $ref: /schemas/arm/primecell.yaml#
   - $ref: dma-controller.yaml#
+  - if:
+      properties:
+        compatible:
+          contains:
+            const: starsix,zm7110-sdma
+    then:
+      properties:
+        clocks:
+          minItems: 2
+        clock-names:
+          minItems: 2
 
 # We need a select here so we don't match all nodes with 'arm,primecell'
 select:
@@ -27,6 +38,10 @@ select:
 properties:
   compatible:
     oneOf:
+      - items:
+          - const: starsix,zm7110-sdma
+          - const: arm,pl080
+          - const: arm,primecell
       - items:
           - enum:
               - arm,pl080
@@ -47,10 +62,14 @@ properties:
 
   clocks:
     minItems: 1
-    description: The clock running the IP core clock
+    maxItems: 2
+    description: IP core clock and an optional additional bus-interface clock
 
   clock-names:
-    maxItems: 1
+    minItems: 1
+    items:
+      - const: apb_pclk
+      - const: ahb
 
   lli-bus-interface-ahb1:
     type: boolean
