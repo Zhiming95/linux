@@ -603,8 +603,17 @@ int hwrng_register(struct hwrng *rng)
 			 * chosen by userspace.
 			 */
 			err = set_current_rng(rng);
-			if (err)
+			if (err) {
+				/*
+				 * set_current_rng failed after list_add_tail.
+				 * Drop the just-added entry so caller unwind
+				 * does not leave a dangling list node. The
+				 * duplicate-name path never reaches here
+				 * (no list_add yet) and must not list_del.
+				 */
+				list_del(&rng->list);
 				goto out_unlock;
+			}
 		}
 	}
 	mutex_unlock(&rng_mutex);
