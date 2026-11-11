@@ -281,6 +281,19 @@
 			interrupts = <30>;
 		};
 
+		/* S33: resource contract from fixed-master zm7110.dtsi */
+		sfctemp: temperature-sensor@120e0000 {
+			compatible = "starsix,zm7110-temp";
+			reg = <0x0 0x120e0000 0x0 0x10000>;
+			clocks = <&syscrg ZM7110_SYSCLK_TEMP_CORE>,
+				 <&syscrg ZM7110_SYSCLK_TEMP_APB>;
+			clock-names = "sense", "bus";
+			resets = <&syscrg ZM7110_SYSRST_TEMP_CORE>,
+				 <&syscrg ZM7110_SYSRST_TEMP_APB>;
+			reset-names = "sense", "bus";
+			#thermal-sensor-cells = <0>;
+		};
+
 		/* S17: resource contract from fixed-master / S4 validation dtsi */
 		rtc: rtc@17040000 {
 			compatible = "starsix,zm7110-rtc";
