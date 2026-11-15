@@ -252,6 +252,10 @@ static int starsix_rsa_enc_core(struct starsix_cryp_ctx *ctx, int enc)
 	struct starsix_rsa_key *key = &ctx->rsa_key;
 	int ret = 0, shift = 0;
 
+	ret = starsix_cryp_pm_get(cryp);
+	if (ret < 0)
+		return ret;
+
 	writel(STARSIX_RSA_RESET, cryp->base + STARSIX_PKA_CACR_OFFSET);
 
 	if (!IS_ALIGNED(rctx->total, sizeof(u32))) {
@@ -280,6 +284,7 @@ static int starsix_rsa_enc_core(struct starsix_cryp_ctx *ctx, int enc)
 
 err_rsa_crypt:
 	writel(STARSIX_RSA_RESET, cryp->base + STARSIX_PKA_CACR_OFFSET);
+	starsix_cryp_pm_put(cryp);
 	return ret;
 }
 

@@ -213,10 +213,17 @@ static int starsix_hash_one_request(struct crypto_engine *engine, void *areq)
 	struct scatterlist *tsg;
 	int ret, src_nents, i;
 
+	ret = starsix_cryp_pm_get(cryp);
+	if (ret < 0)
+		return ret;
+
 	writel(STARSIX_HASH_RESET, cryp->base + STARSIX_HASH_SHACSR);
 
-	if (starsix_hash_wait_busy(cryp))
-		return dev_err_probe(cryp->dev, -ETIMEDOUT, "Error resetting hardware\n");
+	if (starsix_hash_wait_busy(cryp)) {
+		ret = dev_err_probe(cryp->dev, -ETIMEDOUT,
+				    "Error resetting hardware\n");
+		goto out_pm;
+	}
 
 	rctx->csr.hash.v = 0;
 	rctx->csr.hash.mode = ctx->hash_mode;
@@ -224,7 +231,7 @@ static int starsix_hash_one_request(struct crypto_engine *engine, void *areq)
 	if (ctx->is_hmac) {
 		ret = starsix_hash_hmac_key(ctx);
 		if (ret)
-			return ret;
+			goto out_pm;
 	} else {
 		rctx->csr.hash.start = 1;
 		rctx->csr.hash.firstb = 1;
@@ -237,31 +244,38 @@ static int starsix_hash_one_request(struct crypto_engine *engine, void *areq)
 
 	ret = starsix_hash_dma_init(cryp);
 	if (ret)
-		return ret;
+		goto out_pm;
 
 	for_each_sg(rctx->in_sg, tsg, rctx->in_sg_len, i) {
 		src_nents = dma_map_sg(cryp->dev, tsg, 1, DMA_TO_DEVICE);
-		if (src_nents == 0)
-			return -ENOMEM;
+		if (src_nents == 0) {
+			ret = -ENOMEM;
+			goto out_pm;
+		}
 
 		ret = starsix_hash_dma_xfer(cryp, tsg);
 		dma_unmap_sg(cryp->dev, tsg, 1, DMA_TO_DEVICE);
 		if (ret)
-			return ret;
+			goto out_pm;
 	}
 
 hash_start:
 	starsix_hash_start(cryp);
 
-	if (starsix_hash_wait_busy(cryp))
-		return dev_err_probe(cryp->dev, -ETIMEDOUT, "Error generating digest\n");
+	if (starsix_hash_wait_busy(cryp)) {
+		ret = dev_err_probe(cryp->dev, -ETIMEDOUT,
+				    "Error generating digest\n");
+		goto out_pm;
+	}
 
 	if (ctx->is_hmac)
 		cryp->err = starsix_hash_wait_hmac_done(cryp);
 
 	starsix_hash_done_task(cryp);
-
-	return 0;
+	ret = 0;
+out_pm:
+	starsix_cryp_pm_put(cryp);
+	return ret;
 }
 
 static int starsix_hash_init(struct ahash_request *req)

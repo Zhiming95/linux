@@ -228,6 +228,8 @@ struct starsix_cryp_request_ctx {
 };
 
 struct starsix_cryp_dev *starsix_cryp_find_dev(struct starsix_cryp_ctx *ctx);
+int starsix_cryp_pm_get(struct starsix_cryp_dev *cryp);
+void starsix_cryp_pm_put(struct starsix_cryp_dev *cryp);
 
 int starsix_hash_register_algs(void);
 void starsix_hash_unregister_algs(void);
