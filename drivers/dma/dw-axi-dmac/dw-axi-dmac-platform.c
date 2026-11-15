@@ -1141,6 +1141,9 @@ static void axi_chan_block_xfer_complete(struct axi_dma_chan *chan)
 		/* Remove the completed descriptor from issued list before completing */
 		list_del(&vd->node);
 		vchan_cookie_complete(vd);
+
+		/* Submit queued descriptors after processing the completed one */
+		axi_chan_start_first_queued(chan);
 	}
 
 out:
@@ -1632,7 +1635,7 @@ static void dw_remove(struct platform_device *pdev)
 {
 	struct axi_dma_chip *chip = platform_get_drvdata(pdev);
 	struct dw_axi_dma *dw = chip->dw;
-	struct axi_dma_chan *chan, *_chan;
+	struct axi_dma_chan *chan;
 	u32 i;
 
 	/* Enable clk before accessing to registers */
@@ -1654,11 +1657,8 @@ static void dw_remove(struct platform_device *pdev)
 
 	of_dma_controller_free(chip->dev->of_node);
 
-	list_for_each_entry_safe(chan, _chan, &dw->dma.channels,
-			vc.chan.device_node) {
-		list_del(&chan->vc.chan.device_node);
+	list_for_each_entry(chan, &dw->dma.channels, vc.chan.device_node)
 		tasklet_kill(&chan->vc.task);
-	}
 }
 
 static const struct dev_pm_ops dw_axi_dma_pm_ops = {
