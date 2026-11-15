@@ -239,3 +239,16 @@
 		spi-tx-bus-width = <1>;
 	};
 };
+
+/*
+ * S34: internal CAN loopback does not use external pins or a transceiver.
+ * Both controllers are enabled so their clock, reset, interrupt and local
+ * receive paths can be validated independently.
+ */
+&can0 {
+	status = "okay";
+};
+
+&can1 {
+	status = "okay";
+};
