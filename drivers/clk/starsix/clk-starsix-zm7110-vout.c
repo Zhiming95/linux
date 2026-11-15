@@ -136,8 +136,10 @@ static int zm7110_voutcrg_probe(struct platform_device *pdev)
 	/* enable power domain and clocks */
 	pm_runtime_enable(priv->dev);
 	ret = pm_runtime_resume_and_get(priv->dev);
-	if (ret < 0)
+	if (ret < 0) {
+		pm_runtime_disable(priv->dev);
 		return dev_err_probe(priv->dev, ret, "failed to turn on power\n");
+	}
 
 	ret = zm7110_vout_top_rst_init(priv);
 	if (ret)
