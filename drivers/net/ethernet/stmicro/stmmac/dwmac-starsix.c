@@ -7,15 +7,19 @@
  *
  */
 
+#include <linux/iopoll.h>
 #include <linux/mod_devicetable.h>
 #include <linux/platform_device.h>
 #include <linux/property.h>
 #include <linux/mfd/syscon.h>
 #include <linux/regmap.h>
 
+#include "stmmac.h"
 #include "stmmac_platform.h"
 
 #define STARSIX_DWMAC_PHY_INFT_FIELD		0x7U
+#define STARSIX_DWMAC_DMA_BUS_MODE		0x1000
+#define STARSIX_DWMAC_DMA_BUS_MODE_SFT_RESET	BIT(0)
 
 #define ZM7100_SYSMAIN_REGISTER49_DLYCHAIN	0xc8
 
@@ -27,6 +31,20 @@ struct starsix_dwmac {
 	struct device *dev;
 	const struct starsix_dwmac_data *data;
 };
+
+static int starsix_dwmac_dma_reset(struct stmmac_priv *priv)
+{
+	void __iomem *ioaddr = priv->ioaddr;
+	u32 value;
+
+	value = readl(ioaddr + STARSIX_DWMAC_DMA_BUS_MODE);
+	value |= STARSIX_DWMAC_DMA_BUS_MODE_SFT_RESET;
+	writel(value, ioaddr + STARSIX_DWMAC_DMA_BUS_MODE);
+
+	return readl_poll_timeout(ioaddr + STARSIX_DWMAC_DMA_BUS_MODE, value,
+				 !(value & STARSIX_DWMAC_DMA_BUS_MODE_SFT_RESET),
+				 10000, 3000000);
+}
 
 static int starsix_dwmac_set_mode(struct plat_stmmacenet_data *plat_dat)
 {
@@ -113,6 +131,7 @@ static int starsix_dwmac_probe(struct platform_device *pdev)
 	plat_dat->flags |= STMMAC_FLAG_EN_TX_LPI_CLK_PHY_CAP;
 	plat_dat->bsp_priv = dwmac;
 	plat_dat->dma_cfg->dche = true;
+	plat_dat->fix_soc_reset = starsix_dwmac_dma_reset;
 
 	err = starsix_dwmac_set_mode(plat_dat);
 	if (err)
