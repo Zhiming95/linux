@@ -201,7 +201,6 @@ struct starsix_cryp_dev {
 	bool					side_chan;
 	union starsix_alg_cr			alg_cr;
 	union {
-		struct ahash_request		*hreq;
 		struct aead_request		*areq;
 		struct skcipher_request		*sreq;
 	} req;

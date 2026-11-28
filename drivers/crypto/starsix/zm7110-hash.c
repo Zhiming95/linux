@@ -61,9 +61,9 @@ static inline int starsix_hash_wait_key_done(struct starsix_cryp_ctx *ctx)
 					  (status & STARSIX_HASH_KEY_DONE), 10, 100000);
 }
 
-static int starsix_hash_hmac_key(struct starsix_cryp_ctx *ctx)
+static int starsix_hash_hmac_key(struct starsix_cryp_ctx *ctx,
+				 struct starsix_cryp_request_ctx *rctx)
 {
-	struct starsix_cryp_request_ctx *rctx = ctx->rctx;
 	struct starsix_cryp_dev *cryp = ctx->cryp;
 	int klen = ctx->keylen, loop;
 	unsigned int *key = (unsigned int *)ctx->key;
@@ -193,22 +193,12 @@ static int starsix_hash_copy_hash(struct ahash_request *req)
 	return 0;
 }
 
-static void starsix_hash_done_task(struct starsix_cryp_dev *cryp)
-{
-	int err = cryp->err;
-
-	if (!err)
-		err = starsix_hash_copy_hash(cryp->req.hreq);
-
-	crypto_finalize_hash_request(cryp->engine, cryp->req.hreq, err);
-}
-
 static int starsix_hash_one_request(struct crypto_engine *engine, void *areq)
 {
 	struct ahash_request *req = container_of(areq, struct ahash_request,
 						 base);
 	struct starsix_cryp_ctx *ctx = crypto_ahash_ctx(crypto_ahash_reqtfm(req));
-	struct starsix_cryp_request_ctx *rctx = ctx->rctx;
+	struct starsix_cryp_request_ctx *rctx = ahash_request_ctx(req);
 	struct starsix_cryp_dev *cryp = ctx->cryp;
 	struct scatterlist *tsg;
 	int ret, src_nents, i;
@@ -229,7 +219,7 @@ static int starsix_hash_one_request(struct crypto_engine *engine, void *areq)
 	rctx->csr.hash.mode = ctx->hash_mode;
 
 	if (ctx->is_hmac) {
-		ret = starsix_hash_hmac_key(ctx);
+		ret = starsix_hash_hmac_key(ctx, rctx);
 		if (ret)
 			goto out_pm;
 	} else {
@@ -269,9 +259,10 @@ hash_start:
 	}
 
 	if (ctx->is_hmac)
-		cryp->err = starsix_hash_wait_hmac_done(cryp);
-
-	starsix_hash_done_task(cryp);
+		ret = starsix_hash_wait_hmac_done(cryp);
+	if (!ret)
+		ret = starsix_hash_copy_hash(req);
+	crypto_finalize_hash_request(engine, req, ret);
 	ret = 0;
 out_pm:
 	starsix_cryp_pm_put(cryp);
@@ -356,7 +347,6 @@ static int starsix_hash_digest(struct ahash_request *req)
 
 	memset(rctx, 0, sizeof(struct starsix_cryp_request_ctx));
 
-	cryp->req.hreq = req;
 	rctx->total = req->nbytes;
 	rctx->in_sg = req->src;
 	rctx->blksize = crypto_tfm_alg_blocksize(crypto_ahash_tfm(tfm));
@@ -365,8 +355,6 @@ static int starsix_hash_digest(struct ahash_request *req)
 	if (sg_len < 0)
 		return sg_len;
 	rctx->in_sg_len = sg_len;
-	ctx->rctx = rctx;
-
 	return crypto_transfer_hash_request_to_engine(cryp->engine, req);
 }
 
