@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-2.0 OR MIT
+
+/dts-v1/;
+
+#include "zm7110.dtsi"
+
+/ {
+	model = "Starsix VisionSix2 v1.3B";
+	compatible = "starsix,visionsix-2-v1.3b", "starsix,zm7110";
+
+	aliases {
+		serial0 = &uart0;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@40000000 {
+		device_type = "memory";
+		reg = <0x0 0x40000000 0x1 0x0>;
+	};
+};
