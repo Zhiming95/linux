@@ -25,9 +25,22 @@ properties:
   reg:
     maxItems: 1
 
+  "#power-domain-cells":
+    const: 1
+
 required:
   - compatible
   - reg
+
+allOf:
+  - if:
+      properties:
+        compatible:
+          contains:
+            const: starsix,zm7110-aon-syscon
+    then:
+      required:
+        - "#power-domain-cells"
 
 additionalProperties: true
 

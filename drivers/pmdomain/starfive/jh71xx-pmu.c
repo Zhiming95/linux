@@ -441,7 +441,13 @@ static const struct of_device_id jh71xx_pmu_of_match[] = {
 		.compatible = "starfive,jh7110-pmu",
 		.data = (void *)&jh7110_pmu,
 	}, {
+		.compatible = "starsix,zm7110-pmu",
+		.data = (void *)&jh7110_pmu,
+	}, {
 		.compatible = "starfive,jh7110-aon-syscon",
+		.data = (void *)&jh7110_aon_pmu,
+	}, {
+		.compatible = "starsix,zm7110-aon-syscon",
 		.data = (void *)&jh7110_aon_pmu,
 	}, {
 		/* sentinel */
