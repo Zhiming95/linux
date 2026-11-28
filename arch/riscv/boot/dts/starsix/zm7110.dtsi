@@ -233,6 +233,113 @@
 			#reset-cells = <1>;
 		};
 
+		stg_syscon: syscon@10240000 {
+			compatible = "starsix,zm7110-stg-syscon", "syscon";
+			reg = <0x0 0x10240000 0x0 0x1000>;
+		};
+
+		pciephy0: phy@10210000 {
+			compatible = "starsix,zm7110-pcie-phy";
+			reg = <0x0 0x10210000 0x0 0x10000>;
+			starsix,sys-syscon = <&sys_syscon 0x18>;
+			starsix,stg-syscon = <&stg_syscon 0x148 0x1f4>;
+			#phy-cells = <0>;
+			status = "okay";
+		};
+
+		pciephy1: phy@10220000 {
+			compatible = "starsix,zm7110-pcie-phy";
+			reg = <0x0 0x10220000 0x0 0x10000>;
+			#phy-cells = <0>;
+			status = "disabled";
+		};
+
+		pcie0: pcie@940000000 {
+			compatible = "starsix,zm7110-pcie";
+			reg = <0x9 0x40000000 0x0 0x1000000>,
+			      <0x0 0x2b000000 0x0 0x100000>;
+			reg-names = "cfg", "apb";
+			linux,pci-domain = <0>;
+			#address-cells = <3>;
+			#size-cells = <2>;
+			#interrupt-cells = <1>;
+			ranges = <0x82000000  0x0 0x30000000  0x0 0x30000000 0x0 0x08000000>,
+				 <0xc3000000  0x9 0x00000000  0x9 0x00000000 0x0 0x40000000>;
+			interrupts = <56>;
+			interrupt-map-mask = <0x0 0x0 0x0 0x7>;
+			interrupt-map = <0x0 0x0 0x0 0x1 &pcie_intc0 0x1>,
+					<0x0 0x0 0x0 0x2 &pcie_intc0 0x2>,
+					<0x0 0x0 0x0 0x3 &pcie_intc0 0x3>,
+					<0x0 0x0 0x0 0x4 &pcie_intc0 0x4>;
+			msi-controller;
+			device_type = "pci";
+			starsix,stg-syscon = <&stg_syscon>;
+			bus-range = <0x0 0xff>;
+			clocks = <&syscrg ZM7110_SYSCLK_NOC_BUS_STG_AXI>,
+				 <&stgcrg ZM7110_STGCLK_PCIE0_TL>,
+				 <&stgcrg ZM7110_STGCLK_PCIE0_AXI_MST0>,
+				 <&stgcrg ZM7110_STGCLK_PCIE0_APB>;
+			clock-names = "noc", "tl", "axi_mst0", "apb";
+			resets = <&stgcrg ZM7110_STGRST_PCIE0_AXI_MST0>,
+				 <&stgcrg ZM7110_STGRST_PCIE0_AXI_SLV0>,
+				 <&stgcrg ZM7110_STGRST_PCIE0_AXI_SLV>,
+				 <&stgcrg ZM7110_STGRST_PCIE0_BRG>,
+				 <&stgcrg ZM7110_STGRST_PCIE0_CORE>,
+				 <&stgcrg ZM7110_STGRST_PCIE0_APB>;
+			reset-names = "mst0", "slv0", "slv", "brg",
+				      "core", "apb";
+			status = "disabled";
+
+			pcie_intc0: interrupt-controller {
+				#address-cells = <0>;
+				#interrupt-cells = <1>;
+				interrupt-controller;
+			};
+		};
+
+		pcie1: pcie@9c0000000 {
+			compatible = "starsix,zm7110-pcie";
+			reg = <0x9 0xc0000000 0x0 0x1000000>,
+			      <0x0 0x2c000000 0x0 0x100000>;
+			reg-names = "cfg", "apb";
+			linux,pci-domain = <1>;
+			#address-cells = <3>;
+			#size-cells = <2>;
+			#interrupt-cells = <1>;
+			ranges = <0x82000000  0x0 0x38000000  0x0 0x38000000 0x0 0x08000000>,
+				 <0xc3000000  0x9 0x80000000  0x9 0x80000000 0x0 0x40000000>;
+			interrupts = <57>;
+			interrupt-map-mask = <0x0 0x0 0x0 0x7>;
+			interrupt-map = <0x0 0x0 0x0 0x1 &pcie_intc1 0x1>,
+					<0x0 0x0 0x0 0x2 &pcie_intc1 0x2>,
+					<0x0 0x0 0x0 0x3 &pcie_intc1 0x3>,
+					<0x0 0x0 0x0 0x4 &pcie_intc1 0x4>;
+			msi-controller;
+			device_type = "pci";
+			starsix,stg-syscon = <&stg_syscon>;
+			bus-range = <0x0 0xff>;
+			clocks = <&syscrg ZM7110_SYSCLK_NOC_BUS_STG_AXI>,
+				 <&stgcrg ZM7110_STGCLK_PCIE1_TL>,
+				 <&stgcrg ZM7110_STGCLK_PCIE1_AXI_MST0>,
+				 <&stgcrg ZM7110_STGCLK_PCIE1_APB>;
+			clock-names = "noc", "tl", "axi_mst0", "apb";
+			resets = <&stgcrg ZM7110_STGRST_PCIE1_AXI_MST0>,
+				 <&stgcrg ZM7110_STGRST_PCIE1_AXI_SLV0>,
+				 <&stgcrg ZM7110_STGRST_PCIE1_AXI_SLV>,
+				 <&stgcrg ZM7110_STGRST_PCIE1_BRG>,
+				 <&stgcrg ZM7110_STGRST_PCIE1_CORE>,
+				 <&stgcrg ZM7110_STGRST_PCIE1_APB>;
+			reset-names = "mst0", "slv0", "slv", "brg",
+				      "core", "apb";
+			status = "disabled";
+
+			pcie_intc1: interrupt-controller {
+				#address-cells = <0>;
+				#interrupt-cells = <1>;
+				interrupt-controller;
+			};
+		};
+
 		syscrg: clock-controller@13020000 {
 			compatible = "starsix,zm7110-syscrg";
 			reg = <0x0 0x13020000 0x0 0x10000>;
