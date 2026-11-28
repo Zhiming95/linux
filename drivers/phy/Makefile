@@ -44,6 +44,7 @@ obj-$(CONFIG_GENERIC_PHY)		+= allwinner/	\
 					   spacemit/	\
 					   st/		\
 					   starfive/	\
+					   starsix/	\
 					   sunplus/	\
 					   tegra/	\
 					   ti/		\
