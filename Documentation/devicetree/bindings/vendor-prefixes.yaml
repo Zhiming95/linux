@@ -1566,6 +1566,8 @@ patternProperties:
     description: STMicroelectronics
   "^starfive,.*":
     description: StarFive Technology Co. Ltd.
+  "^starsix,.*":
+    description: Starsix Technology Co., Ltd.
   "^starry,.*":
     description: Starry Electronic Technology (ShenZhen) Co., LTD
   "^startek,.*":

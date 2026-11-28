@@ -59,6 +59,14 @@ config SOC_STARFIVE
 	help
 	  This enables support for StarFive SoC platform hardware.
 
+config ARCH_STARSIX
+	def_bool SOC_STARSIX
+
+config SOC_STARSIX
+	bool "Starsix SoCs"
+	help
+	  This enables support for Starsix SoC platform hardware.
+
 config ARCH_SUNXI
 	bool "Allwinner sun20i SoCs"
 	depends on MMU && !XIP_KERNEL
