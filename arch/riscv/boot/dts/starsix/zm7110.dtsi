@@ -214,6 +214,25 @@
 			cache-unified;
 		};
 
+		stgcrg: clock-controller@10230000 {
+			compatible = "starsix,zm7110-stgcrg";
+			reg = <0x0 0x10230000 0x0 0x10000>;
+			clocks = <&osc>,
+				 <&syscrg ZM7110_SYSCLK_HIFI4_CORE>,
+				 <&syscrg ZM7110_SYSCLK_STG_AXIAHB>,
+				 <&syscrg ZM7110_SYSCLK_USB_125M>,
+				 <&syscrg ZM7110_SYSCLK_CPU_BUS>,
+				 <&syscrg ZM7110_SYSCLK_HIFI4_AXI>,
+				 <&syscrg ZM7110_SYSCLK_NOCSTG_BUS>,
+				 <&syscrg ZM7110_SYSCLK_APB_BUS>;
+			clock-names = "osc", "hifi4_core",
+				      "stg_axiahb", "usb_125m",
+				      "cpu_bus", "hifi4_axi",
+				      "nocstg_bus", "apb_bus";
+			#clock-cells = <1>;
+			#reset-cells = <1>;
+		};
+
 		syscrg: clock-controller@13020000 {
 			compatible = "starsix,zm7110-syscrg";
 			reg = <0x0 0x13020000 0x0 0x10000>;
