@@ -702,6 +702,19 @@
 			status = "disabled";
 		};
 
+		pwmdac: pwmdac@100b0000 {
+			compatible = "starsix,zm7110-pwmdac";
+			reg = <0x0 0x100b0000 0x0 0x1000>;
+			clocks = <&syscrg ZM7110_SYSCLK_PWMDAC_APB>,
+				 <&syscrg ZM7110_SYSCLK_PWMDAC_CORE>;
+			clock-names = "apb", "core";
+			resets = <&syscrg ZM7110_SYSRST_PWMDAC_APB>;
+			dmas = <&dma 22>;
+			dma-names = "tx";
+			#sound-dai-cells = <0>;
+			status = "disabled";
+		};
+
 		dma: dma-controller@16050000 {
 			compatible = "starsix,zm7110-axi-dma";
 			reg = <0x0 0x16050000 0x0 0x10000>;
