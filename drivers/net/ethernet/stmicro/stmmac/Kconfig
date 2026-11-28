@@ -228,6 +228,18 @@ config DWMAC_STARFIVE
 	  for the stmmac device driver. This driver is used for the
 	  StarFive JH7100 and JH7110 ethernet controllers.
 
+config DWMAC_STARSIX
+	tristate "Starsix dwmac support"
+	depends on OF && (SOC_STARSIX || COMPILE_TEST)
+	select MFD_SYSCON
+	default m if SOC_STARSIX
+	help
+	  Support for ethernet controllers on Starsix RISC-V SoCs
+
+	  This selects the Starsix platform specific glue layer support
+	  for the stmmac device driver. This driver is used for the
+	  Starsix ZM7100 and ZM7110 ethernet controllers.
+
 config DWMAC_STI
 	tristate "STi GMAC support"
 	default ARCH_STI
