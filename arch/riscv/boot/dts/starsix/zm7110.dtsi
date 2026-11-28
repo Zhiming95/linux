@@ -104,6 +104,17 @@
 		};
 	};
 
+	ccache: cache-controller@2010000 {
+		compatible = "starsix,zm7110-ccache", "cache";
+		reg = <0x0 0x2010000 0x0 0x4000>;
+		interrupts = <1>, <2>, <3>;
+		cache-block-size = <64>;
+		cache-level = <2>;
+		cache-sets = <2048>;
+		cache-size = <2097152>;
+		cache-unified;
+	};
+
 	gmac1_rgmii_rxin: gmac1-rgmii-rxin-clock {
 		compatible = "fixed-clock";
 		clock-output-names = "gmac1_rgmii_rxin";
