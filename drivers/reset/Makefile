@@ -4,6 +4,7 @@ obj-y += amlogic/
 obj-y += hisilicon/
 obj-y += spacemit/
 obj-y += starfive/
+obj-y += starsix/
 obj-y += sti/
 obj-y += tegra/
 obj-$(CONFIG_RESET_A10SR) += reset-a10sr.o
