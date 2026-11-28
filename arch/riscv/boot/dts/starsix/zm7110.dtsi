@@ -6,6 +6,7 @@
 
 #include <dt-bindings/clock/starsix,zm7110-crg.h>
 #include <dt-bindings/reset/starsix,zm7110-crg.h>
+#include <dt-bindings/pinctrl/starsix,zm7110-pinctrl.h>
 
 / {
 	compatible = "starsix,zm7110";
@@ -115,6 +116,7 @@
 		clock-output-names = "gmac0_rmii_refin";
 		#clock-cells = <0>;
 	};
+
 	gmac1_rgmii_rxin: gmac1-rgmii-rxin-clock {
 		compatible = "fixed-clock";
 		clock-output-names = "gmac1_rgmii_rxin";
@@ -404,6 +406,30 @@
 			#interrupt-cells = <2>;
 			gpio-controller;
 			#gpio-cells = <2>;
+
+			pcie0_pins: pcie0-0 {
+				clkreq-pins {
+					pinmux = <GPIOMUX(27, GPOUT_LOW,
+							      GPOEN_DISABLE,
+							      GPI_NONE)>;
+					bias-pull-down;
+					drive-strength = <2>;
+					input-enable;
+					input-schmitt-disable;
+					slew-rate = <0>;
+				};
+
+				wake-pins {
+					pinmux = <GPIOMUX(32, GPOUT_LOW,
+							      GPOEN_DISABLE,
+							      GPI_NONE)>;
+					bias-pull-up;
+					drive-strength = <2>;
+					input-enable;
+					input-schmitt-disable;
+					slew-rate = <0>;
+				};
+			};
 		};
 
 		uart0: serial@10000000 {
