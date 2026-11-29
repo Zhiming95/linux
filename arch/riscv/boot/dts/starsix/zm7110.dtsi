@@ -400,6 +400,23 @@
 			#power-domain-cells = <1>;
 		};
 
+		ispcrg: clock-controller@19810000 {
+			compatible = "starsix,zm7110-ispcrg";
+			reg = <0x0 0x19810000 0x0 0x10000>;
+			clocks = <&syscrg ZM7110_SYSCLK_ISP_TOP_CORE>,
+				 <&syscrg ZM7110_SYSCLK_ISP_TOP_AXI>,
+				 <&syscrg ZM7110_SYSCLK_NOC_BUS_ISP_AXI>,
+				 <&dvp_clk>;
+			clock-names = "isp_top_core", "isp_top_axi",
+				      "noc_bus_isp_axi", "dvp_clk";
+			resets = <&syscrg ZM7110_SYSRST_ISP_TOP>,
+				 <&syscrg ZM7110_SYSRST_ISP_TOP_AXI>,
+				 <&syscrg ZM7110_SYSRST_NOC_BUS_ISP_AXI>;
+			#clock-cells = <1>;
+			#reset-cells = <1>;
+			power-domains = <&pwrc ZM7110_PD_ISP>;
+		};
+
 		sys_syscon: syscon@13030000 {
 			compatible = "starsix,zm7110-sys-syscon", "syscon", "simple-mfd";
 			reg = <0x0 0x13030000 0x0 0x1000>;
