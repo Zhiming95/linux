@@ -64,6 +64,7 @@ config ARCH_STARSIX
 
 config SOC_STARSIX
 	bool "Starsix SoCs"
+	select ARM_AMBA
 	help
 	  This enables support for Starsix SoC platform hardware.
 
