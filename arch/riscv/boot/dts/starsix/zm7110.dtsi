@@ -603,6 +603,40 @@
 			};
 		};
 
+		can0: can@130d0000 {
+			compatible = "starsix,zm7110-can";
+			reg = <0x0 0x130d0000 0x0 0x1000>;
+			interrupts = <112>;
+			clocks = <&syscrg ZM7110_SYSCLK_CAN0_APB>,
+				 <&syscrg ZM7110_SYSCLK_CAN0_CAN>,
+				 <&syscrg ZM7110_SYSCLK_CAN0_TIMER>;
+			clock-names = "apb_clk", "core_clk", "timer_clk";
+			resets = <&syscrg ZM7110_SYSRST_CAN0_APB>,
+				 <&syscrg ZM7110_SYSRST_CAN0_CORE>,
+				 <&syscrg ZM7110_SYSRST_CAN0_TIMER>;
+			reset-names = "rst_apb", "rst_core", "rst_timer";
+			frequency = <49500000>;
+			starsix,syscon = <&sys_syscon 0x10 0x3 0x8>;
+			status = "disabled";
+		};
+
+		can1: can@130e0000 {
+			compatible = "starsix,zm7110-can";
+			reg = <0x0 0x130e0000 0x0 0x1000>;
+			interrupts = <113>;
+			clocks = <&syscrg ZM7110_SYSCLK_CAN1_APB>,
+				 <&syscrg ZM7110_SYSCLK_CAN1_CAN>,
+				 <&syscrg ZM7110_SYSCLK_CAN1_TIMER>;
+			clock-names = "apb_clk", "core_clk", "timer_clk";
+			resets = <&syscrg ZM7110_SYSRST_CAN1_APB>,
+				 <&syscrg ZM7110_SYSRST_CAN1_CORE>,
+				 <&syscrg ZM7110_SYSRST_CAN1_TIMER>;
+			reset-names = "rst_apb", "rst_core", "rst_timer";
+			frequency = <49500000>;
+			starsix,syscon = <&sys_syscon 0x88 0x12 0x40000>;
+			status = "disabled";
+		};
+
 		dma: dma-controller@16050000 {
 			compatible = "starsix,zm7110-axi-dma";
 			reg = <0x0 0x16050000 0x0 0x10000>;
