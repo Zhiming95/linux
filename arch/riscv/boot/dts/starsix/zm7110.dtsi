@@ -5,6 +5,7 @@
  */
 
 #include <dt-bindings/clock/starsix,zm7110-crg.h>
+#include <dt-bindings/power/starsix,zm7110-pmu.h>
 #include <dt-bindings/reset/starsix,zm7110-crg.h>
 #include <dt-bindings/pinctrl/starsix,zm7110-pinctrl.h>
 
@@ -383,6 +384,14 @@
 		aon_syscon: syscon@17010000 {
 			compatible = "starsix,zm7110-aon-syscon", "syscon";
 			reg = <0x0 0x17010000 0x0 0x1000>;
+			#power-domain-cells = <1>;
+		};
+
+		pwrc: power-controller@17030000 {
+			compatible = "starsix,zm7110-pmu";
+			reg = <0x0 0x17030000 0x0 0x10000>;
+			interrupts = <111>;
+			#power-domain-cells = <1>;
 		};
 
 		sys_syscon: syscon@13030000 {
