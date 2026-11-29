@@ -270,6 +270,19 @@
 				 <&syscrg ZM7110_SYSRST_WDT_CORE>;
 		};
 
+		/* S30: resource contract from fixed-master bc6de592 zm7110.dtsi */
+		crypto: crypto@16000000 {
+			compatible = "starsix,zm7110-crypto";
+			reg = <0x0 0x16000000 0x0 0x4000>;
+			clocks = <&stgcrg ZM7110_STGCLK_SEC_AHB>,
+				 <&stgcrg ZM7110_STGCLK_SEC_MISC_AHB>;
+			clock-names = "hclk", "ahb";
+			interrupts = <28>;
+			resets = <&stgcrg ZM7110_STGRST_SEC_AHB>;
+			dmas = <&sdma 1 2>, <&sdma 0 2>;
+			dma-names = "tx", "rx";
+		};
+
 		/* S35: SDMA node from fixed-master bc6de592 zm7110.dtsi.
 		 * Resources: 16008000/0x4000/IRQ29, SEC_AHB/SEC_MISC_AHB clocks
 		 * and the shared SEC_AHB reset
