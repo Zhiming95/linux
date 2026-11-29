@@ -28,6 +28,8 @@ MODULE_PARM_DESC(prealloc_buffer_size_kbytes, "Preallocate DMA buffer size (KB).
 static struct device *dmaengine_dma_dev(struct dmaengine_pcm *pcm,
 	struct snd_pcm_substream *substream)
 {
+	if (pcm->flags & SND_DMAENGINE_PCM_FLAG_PER_OPEN)
+		return pcm->dma_dev[substream->stream];
 	if (!pcm->chan[substream->stream])
 		return NULL;
 
@@ -96,12 +98,12 @@ static int dmaengine_pcm_hw_params(struct snd_soc_component *component,
 
 static int
 dmaengine_pcm_set_runtime_hwparams(struct snd_soc_component *component,
-				   struct snd_pcm_substream *substream)
+				   struct snd_pcm_substream *substream,
+				   struct dma_chan *chan)
 {
 	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
 	struct dmaengine_pcm *pcm = soc_component_to_pcm(component);
 	struct device *dma_dev = dmaengine_dma_dev(pcm, substream);
-	struct dma_chan *chan = pcm->chan[substream->stream];
 	struct snd_dmaengine_dai_dma_data *dma_data;
 	struct snd_pcm_hardware hw;
 
@@ -145,6 +147,15 @@ dmaengine_pcm_set_runtime_hwparams(struct snd_soc_component *component,
 	return snd_soc_set_runtime_hwparams(substream, &hw);
 }
 
+static const char *dmaengine_pcm_chan_name(struct dmaengine_pcm *pcm, int stream)
+{
+	if (pcm->config->chan_names[stream])
+		return pcm->config->chan_names[stream];
+	if (pcm->flags & SND_DMAENGINE_PCM_FLAG_HALF_DUPLEX)
+		return "rx-tx";
+	return stream == SNDRV_PCM_STREAM_PLAYBACK ? "tx" : "rx";
+}
+
 static int dmaengine_pcm_open(struct snd_soc_component *component,
 			      struct snd_pcm_substream *substream)
 {
@@ -152,16 +163,30 @@ static int dmaengine_pcm_open(struct snd_soc_component *component,
 	struct dma_chan *chan = pcm->chan[substream->stream];
 	int ret;
 
-	ret = dmaengine_pcm_set_runtime_hwparams(component, substream);
-	if (ret)
-		return ret;
+	if (pcm->flags & SND_DMAENGINE_PCM_FLAG_PER_OPEN) {
+		chan = dma_request_chan(pcm->config->dma_dev ?: component->dev,
+					dmaengine_pcm_chan_name(pcm, substream->stream));
+		if (IS_ERR(chan))
+			return PTR_ERR(chan);
+		if (chan->device->dev != pcm->dma_dev[substream->stream]) {
+			dma_release_channel(chan);
+			return -EXDEV;
+		}
+	}
 
-	return snd_dmaengine_pcm_open(substream, chan);
+	ret = dmaengine_pcm_set_runtime_hwparams(component, substream, chan);
+	if (!ret)
+		ret = snd_dmaengine_pcm_open(substream, chan);
+	if (ret && (pcm->flags & SND_DMAENGINE_PCM_FLAG_PER_OPEN))
+		dma_release_channel(chan);
+	return ret;
 }
 
 static int dmaengine_pcm_close(struct snd_soc_component *component,
 			       struct snd_pcm_substream *substream)
 {
+	if (soc_component_to_pcm(component)->flags & SND_DMAENGINE_PCM_FLAG_PER_OPEN)
+		return snd_dmaengine_pcm_close_release_chan(substream);
 	return snd_dmaengine_pcm_close(substream);
 }
 
@@ -241,7 +266,8 @@ static int dmaengine_pcm_new(struct snd_soc_component *component,
 		if (!substream)
 			continue;
 
-		if (!pcm->chan[i] && config->chan_names[i])
+		if (!(pcm->flags & SND_DMAENGINE_PCM_FLAG_PER_OPEN) &&
+		    !pcm->chan[i] && config->chan_names[i])
 			pcm->chan[i] = dma_request_slave_channel(dev,
 				config->chan_names[i]);
 
@@ -250,7 +276,7 @@ static int dmaengine_pcm_new(struct snd_soc_component *component,
 				component, rtd, substream);
 		}
 
-		if (!pcm->chan[i]) {
+		if (!dmaengine_dma_dev(pcm, substream)) {
 			dev_err(component->dev,
 				"Missing dma channel for stream: %d\n", i);
 			return -EINVAL;
@@ -262,7 +288,7 @@ static int dmaengine_pcm_new(struct snd_soc_component *component,
 				prealloc_buffer_size,
 				max_buffer_size);
 
-		if (!dmaengine_pcm_can_report_residue(dev, pcm->chan[i]))
+		if (pcm->chan[i] && !dmaengine_pcm_can_report_residue(dev, pcm->chan[i]))
 			pcm->flags |= SND_DMAENGINE_PCM_FLAG_NO_RESIDUE;
 
 		if (rtd->pcm->streams[i].pcm->name[0] == '\0') {
@@ -349,11 +375,6 @@ static const struct snd_soc_component_driver dmaengine_pcm_component_process = {
 	.sync_stop	= dmaengine_pcm_sync_stop,
 };
 
-static const char * const dmaengine_pcm_dma_channel_names[] = {
-	[SNDRV_PCM_STREAM_PLAYBACK] = "tx",
-	[SNDRV_PCM_STREAM_CAPTURE] = "rx",
-};
-
 static int dmaengine_pcm_request_chan_of(struct dmaengine_pcm *pcm,
 	struct device *dev, const struct snd_dmaengine_pcm_config *config)
 {
@@ -378,12 +399,7 @@ static int dmaengine_pcm_request_chan_of(struct dmaengine_pcm *pcm,
 	}
 
 	for_each_pcm_streams(i) {
-		if (pcm->flags & SND_DMAENGINE_PCM_FLAG_HALF_DUPLEX)
-			name = "rx-tx";
-		else
-			name = dmaengine_pcm_dma_channel_names[i];
-		if (config->chan_names[i])
-			name = config->chan_names[i];
+		name = dmaengine_pcm_chan_name(pcm, i);
 		chan = dma_request_chan(dev, name);
 		if (IS_ERR(chan)) {
 			/*
@@ -394,6 +410,11 @@ static int dmaengine_pcm_request_chan_of(struct dmaengine_pcm *pcm,
 			if (PTR_ERR(chan) == -EPROBE_DEFER)
 				return -EPROBE_DEFER;
 			pcm->chan[i] = NULL;
+		} else if (pcm->flags & SND_DMAENGINE_PCM_FLAG_PER_OPEN) {
+			pcm->dma_dev[i] = get_device(chan->device->dev);
+			if (!dmaengine_pcm_can_report_residue(dev, chan))
+				pcm->flags |= SND_DMAENGINE_PCM_FLAG_NO_RESIDUE;
+			dma_release_channel(chan);
 		} else {
 			pcm->chan[i] = chan;
 		}
@@ -412,6 +433,7 @@ static void dmaengine_pcm_release_chan(struct dmaengine_pcm *pcm)
 	unsigned int i;
 
 	for_each_pcm_streams(i) {
+		put_device(pcm->dma_dev[i]);
 		if (!pcm->chan[i])
 			continue;
 		dma_release_channel(pcm->chan[i]);
@@ -436,6 +458,11 @@ int snd_dmaengine_pcm_register(struct device *dev,
 	const struct snd_soc_component_driver *driver;
 	struct dmaengine_pcm *pcm;
 	int ret;
+
+	if ((flags & SND_DMAENGINE_PCM_FLAG_PER_OPEN) &&
+	    (flags & (SND_DMAENGINE_PCM_FLAG_NO_DT | SND_DMAENGINE_PCM_FLAG_COMPAT |
+		      SND_DMAENGINE_PCM_FLAG_HALF_DUPLEX)))
+		return -EINVAL;
 
 	pcm = kzalloc_obj(*pcm);
 	if (!pcm)

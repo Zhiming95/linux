@@ -114,6 +114,9 @@ int snd_dmaengine_pcm_refine_runtime_hwparams(
  */
 #define SND_DMAENGINE_PCM_FLAG_HALF_DUPLEX BIT(3)
 
+/* Acquire dedicated firmware-described channels for the lifetime of each open. */
+#define SND_DMAENGINE_PCM_FLAG_PER_OPEN BIT(4)
+
 /**
  * struct snd_dmaengine_pcm_config - Configuration data for dmaengine based PCM
  * @prepare_slave_config: Callback used to fill in the DMA slave_config for a
@@ -174,6 +177,7 @@ int snd_dmaengine_pcm_prepare_slave_config(struct snd_pcm_substream *substream,
 
 struct dmaengine_pcm {
 	struct dma_chan *chan[SNDRV_PCM_STREAM_LAST + 1];
+	struct device *dma_dev[SNDRV_PCM_STREAM_LAST + 1];
 	const struct snd_dmaengine_pcm_config *config;
 	struct snd_soc_component component;
 	unsigned int flags;
