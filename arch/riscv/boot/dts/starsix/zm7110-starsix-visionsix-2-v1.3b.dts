@@ -5,6 +5,8 @@
 #include "zm7110.dtsi"
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/leds/common.h>
+#include "zm7110-pinfunc.h"
+#include "zm7110-s18-spi.dtsi"
 
 / {
 	model = "Starsix VisionSix2 v1.3B";

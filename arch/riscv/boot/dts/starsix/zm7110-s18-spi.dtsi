@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: GPL-2.0 OR MIT
+
+/*
+ * S18 SPI0 resources and header pinmux follow fixed-master bc6de592:
+ * zm7110.dtsi spi0 and zm7110-common.dtsi spi0-0.
+ * No external device or userspace test interface is part of production.
+ */
+&{/soc} {
+	spi0: spi@10060000 {
+		compatible = "arm,pl022", "arm,primecell";
+		reg = <0x0 0x10060000 0x0 0x10000>;
+		clocks = <&syscrg ZM7110_SYSCLK_SPI0_APB>,
+			 <&syscrg ZM7110_SYSCLK_SPI0_APB>;
+		clock-names = "sspclk", "apb_pclk";
+		resets = <&syscrg ZM7110_SYSRST_SPI0_APB>;
+		interrupts = <38>;
+		arm,primecell-periphid = <0x00041022>;
+		num-cs = <1>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&spi0_pins>;
+		status = "okay";
+	};
+};
+
+&sysgpio {
+	spi0_pins: spi0-0 {
+		mosi-pins {
+			pinmux = <GPIOMUX(52, GPOUT_SYS_SPI0_TXD,
+					 GPOEN_ENABLE, GPI_NONE)>;
+			bias-disable;
+			input-disable;
+			input-schmitt-disable;
+		};
+
+		miso-pins {
+			pinmux = <GPIOMUX(53, GPOUT_LOW,
+					 GPOEN_DISABLE, GPI_SYS_SPI0_RXD)>;
+			bias-pull-up;
+			input-enable;
+			input-schmitt-enable;
+		};
+
+		sck-pins {
+			pinmux = <GPIOMUX(48, GPOUT_SYS_SPI0_CLK,
+					 GPOEN_ENABLE, GPI_SYS_SPI0_CLK)>;
+			bias-disable;
+			input-disable;
+			input-schmitt-disable;
+		};
+
+		ss-pins {
+			pinmux = <GPIOMUX(49, GPOUT_SYS_SPI0_FSS,
+					 GPOEN_ENABLE, GPI_SYS_SPI0_FSS)>;
+			bias-disable;
+			input-disable;
+			input-schmitt-disable;
+		};
+	};
+};
