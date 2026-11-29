@@ -286,6 +286,7 @@ struct pl08x_driver_data {
 	void __iomem *base;
 	struct amba_device *adev;
 	struct clk *bus_clk;
+	bool is_zm7110;
 	const struct vendor_data *vd;
 	struct pl08x_platform_data *pd;
 	struct pl08x_phy_chan *phy_chans;
@@ -1541,7 +1542,8 @@ static void pl08x_free_chan_resources(struct dma_chan *chan)
 {
 	/* Ensure all queued descriptors are freed */
 	vchan_free_chan_resources(to_virt_chan(chan));
-	pm_runtime_put(chan->device->dev);
+	if (to_pl08x_chan(chan)->host->is_zm7110)
+		pm_runtime_put(chan->device->dev);
 }
 
 /*
@@ -2172,11 +2174,15 @@ static int pl08x_terminate_all(struct dma_chan *chan)
 		return 0;
 	}
 
+	if (!pl08x->is_zm7110)
+		plchan->state = PL08X_CHAN_IDLE;
+
 	if (plchan->phychan) {
 		struct pl08x_phy_chan *ch = plchan->phychan;
 
-		pl08x_terminate_phy_chan(pl08x, ch);
-		if (!ch->ftdmac020) {
+		if (pl08x->is_zm7110)
+			pl08x_terminate_phy_chan(pl08x, ch);
+		if (pl08x->is_zm7110 && !ch->ftdmac020) {
 			ret = readl_poll_timeout_atomic(ch->reg_config, val,
 					       !(val & PL080_CONFIG_ACTIVE), 1, 1000);
 			if (ret) {
@@ -2228,12 +2234,12 @@ static int pl08x_pause(struct dma_chan *chan)
 	}
 
 	ret = pl08x_pause_phy_chan(plchan->phychan);
-	if (!ret)
+	if (!ret || !plchan->host->is_zm7110)
 		plchan->state = PL08X_CHAN_PAUSED;
 
 	spin_unlock_irqrestore(&plchan->vc.lock, flags);
 
-	return ret;
+	return plchan->host->is_zm7110 ? ret : 0;
 }
 
 static int pl08x_resume(struct dma_chan *chan)
@@ -2790,7 +2796,8 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 	struct vendor_data *vd = id->data;
 	struct device_node *np = adev->dev.of_node;
 	struct reset_control *rstc;
-	struct clk *bus_clk;
+	struct clk *bus_clk = NULL;
+	bool is_zm7110 = of_device_is_compatible(np, "starsix,zm7110-sdma");
 	u32 tsfr_size;
 	int ret = 0;
 	int i;
@@ -2799,33 +2806,23 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 	if (ret)
 		return ret;
 
-	bus_clk = devm_clk_get_optional_enabled(&adev->dev, "ahb");
-	if (IS_ERR(bus_clk)) {
-		ret = PTR_ERR(bus_clk);
-		goto out_no_pl08x;
-	}
-	if (of_device_is_compatible(adev->dev.of_node, "starsix,zm7110-sdma") &&
-	    !bus_clk) {
-		ret = dev_err_probe(&adev->dev, -EINVAL, "missing AHB interface clock\n");
-		goto out_no_pl08x;
-	}
+	if (is_zm7110) {
+		bus_clk = devm_clk_get_enabled(&adev->dev, "ahb");
+		if (IS_ERR(bus_clk)) {
+			ret = dev_err_probe(&adev->dev, PTR_ERR(bus_clk),
+					    "failed to get AHB interface clock\n");
+			goto out_no_pl08x;
+		}
 
-	/*
-	 * Optional shared deasserted reset held for device lifetime.
-	 *
-	 * Weak master relies on amba_read_periphid()'s shared-reset
-	 * get/deassert/put only when periphid is read from silicon.
-	 * Forced arm,primecell-periphid (e.g. ZM7110 SDMA 0x00041080)
-	 * skips that path, and generic amba_probe only wires pclk/PM.
-	 * Hold our own optional shared deassert lifetime here, before
-	 * first driver MMIO, so a shared SEC_AHB assert (S31 TRNG
-	 * remove/reset) cannot reset an active PL08X user. Nodes with
-	 * no resets property get NULL and remain unaffected.
-	 */
-	rstc = devm_reset_control_get_optional_shared_deasserted(&adev->dev, NULL);
-	if (IS_ERR(rstc)) {
-		ret = PTR_ERR(rstc);
-		goto out_no_pl08x;
+		/*
+		 * The forced PrimeCell ID skips the AMBA ID-read reset path.
+		 * Keep SEC_AHB deasserted while SDMA and TRNG share it.
+		 */
+		rstc = devm_reset_control_get_optional_shared_deasserted(&adev->dev, NULL);
+		if (IS_ERR(rstc)) {
+			ret = PTR_ERR(rstc);
+			goto out_no_pl08x;
+		}
 	}
 
 	/* Ensure that we can do DMA */
@@ -2843,6 +2840,7 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 	/* Assign useful pointers to the driver state */
 	pl08x->adev = adev;
 	pl08x->bus_clk = bus_clk;
+	pl08x->is_zm7110 = is_zm7110;
 	pl08x->vd = vd;
 
 	pl08x->base = ioremap(adev->res.start, resource_size(&adev->res));
@@ -2876,7 +2874,8 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 	/* Initialize memcpy engine */
 	dma_cap_set(DMA_MEMCPY, pl08x->memcpy.cap_mask);
 	pl08x->memcpy.dev = &adev->dev;
-	pl08x->memcpy.device_alloc_chan_resources = pl08x_alloc_chan_resources;
+	if (is_zm7110)
+		pl08x->memcpy.device_alloc_chan_resources = pl08x_alloc_chan_resources;
 	pl08x->memcpy.device_free_chan_resources = pl08x_free_chan_resources;
 	pl08x->memcpy.device_prep_dma_memcpy = pl08x_prep_dma_memcpy;
 	pl08x->memcpy.device_tx_status = pl08x_dma_tx_status;
@@ -2903,7 +2902,8 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 		dma_cap_set(DMA_SLAVE, pl08x->slave.cap_mask);
 		dma_cap_set(DMA_CYCLIC, pl08x->slave.cap_mask);
 		pl08x->slave.dev = &adev->dev;
-		pl08x->slave.device_alloc_chan_resources = pl08x_alloc_chan_resources;
+		if (is_zm7110)
+			pl08x->slave.device_alloc_chan_resources = pl08x_alloc_chan_resources;
 		pl08x->slave.device_free_chan_resources =
 			pl08x_free_chan_resources;
 		pl08x->slave.device_tx_status = pl08x_dma_tx_status;
@@ -3083,7 +3083,8 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 	dev_info(&pl08x->adev->dev, "DMA: PL%03x%s rev%u at 0x%08llx irq %d\n",
 		 amba_part(adev), pl08x->vd->pl080s ? "s" : "", amba_rev(adev),
 		 (unsigned long long)adev->res.start, adev->irq[0]);
-	pm_runtime_put(&adev->dev);
+	if (is_zm7110)
+		pm_runtime_put(&adev->dev);
 
 	return 0;
 
