@@ -197,6 +197,17 @@
 		#clock-cells = <0>;
 	};
 
+	display: display-subsystem {
+		compatible = "starsix,zm7110-display", "verisilicon,display-subsystem";
+		dma-noncoherent;
+		status = "disabled";
+	};
+
+	rgb_output: rgb-output {
+		compatible = "starsix,zm7110-rgb-output", "verisilicon,rgb-encoder";
+		status = "disabled";
+	};
+
 	soc {
 		compatible = "simple-bus";
 		interrupt-parent = <&plic>;
@@ -517,6 +528,60 @@
 			#clock-cells = <1>;
 			#reset-cells = <1>;
 			power-domains = <&pwrc ZM7110_PD_ISP>;
+		};
+
+		dc8200: display-controller@29400000 {
+			compatible = "starsix,zm7110-dc8200", "verisilicon,dc8200";
+			verisilicon,dss-syscon = <&dssctrl>;
+			reg = <0x0 0x29400000 0x0 0x100>,
+			      <0x0 0x29400800 0x0 0x2000>,
+			      <0x0 0x17030000 0x0 0x1000>;
+			interrupts = <95>;
+			clocks = <&syscrg ZM7110_SYSCLK_NOC_BUS_DISP_AXI>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_SRC>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_AXI>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_AHB>,
+				 <&voutcrg ZM7110_VOUTCLK_DC8200_PIX0>,
+				 <&voutcrg ZM7110_VOUTCLK_DC8200_PIX1>,
+				 <&voutcrg ZM7110_VOUTCLK_DC8200_AXI>,
+				 <&voutcrg ZM7110_VOUTCLK_DC8200_CORE>,
+				 <&voutcrg ZM7110_VOUTCLK_DC8200_AHB>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_AXI>,
+				 <&voutcrg ZM7110_VOUTCLK_DOM_VOUT_TOP_LCD>,
+				 <&hdmitx0_pixelclk>,
+				 <&voutcrg ZM7110_VOUTCLK_DC8200_PIX>;
+			clock-names = "noc_disp", "vout_src", "top_vout_axi",
+				      "top_vout_ahb", "pix_clk", "vout_pix1",
+				      "axi_clk", "core_clk", "vout_ahb",
+				      "vout_top_axi", "vout_top_lcd",
+				      "hdmitx0_pixelclk", "dc8200_pix0";
+			resets = <&syscrg ZM7110_SYSRST_VOUT_TOP_SRC>,
+				 <&voutcrg ZM7110_VOUTRST_DC8200_AXI>,
+				 <&voutcrg ZM7110_VOUTRST_DC8200_AHB>,
+				 <&voutcrg ZM7110_VOUTRST_DC8200_CORE>,
+				 <&syscrg ZM7110_SYSRST_NOC_BUS_DISP_AXI>;
+			reset-names = "rst_vout_src", "rst_axi", "rst_ahb",
+				      "rst_core", "rst_noc_disp";
+			status = "disabled";
+		};
+
+		hdmi: hdmi@29590000 {
+			compatible = "starsix,zm7110-hdmi", "inno,hdmi";
+			reg = <0x0 0x29590000 0x0 0x4000>;
+			interrupts = <99>;
+			clocks = <&voutcrg ZM7110_VOUTCLK_HDMI_TX_SYS>,
+				 <&voutcrg ZM7110_VOUTCLK_HDMI_TX_MCLK>,
+				 <&voutcrg ZM7110_VOUTCLK_HDMI_TX_BCLK>,
+				 <&hdmitx0_pixelclk>;
+			clock-names = "sysclk", "mclk", "bclk", "pclk";
+			resets = <&voutcrg ZM7110_VOUTRST_HDMI_TX_HDMI>;
+			reset-names = "hdmi_tx";
+			status = "disabled";
+		};
+
+		dssctrl: syscon@295b0000 {
+			compatible = "starsix,zm7110-dssctrl", "verisilicon,dss-ctrl", "syscon";
+			reg = <0x0 0x295b0000 0x0 0x90>;
 		};
 
 		voutcrg: clock-controller@295c0000 {
