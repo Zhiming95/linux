@@ -4,6 +4,7 @@
 
 #include "zm7110.dtsi"
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/leds/common.h>
 
 / {
 	model = "Starsix VisionSix2 v1.3B";
@@ -28,6 +29,22 @@
 		compatible = "gpio-restart";
 		gpios = <&sysgpio 35 GPIO_ACTIVE_HIGH>;
 		priority = <224>;
+	};
+
+	/*
+	 * S12: onboard LED on AON GPIO offset 3.
+	 * gpios/polarity match fixed-master zm7110-common.dtsi led-0.
+	 * default-state=off is local software policy for deterministic bring-up,
+	 * not a fixed-master board claim. AON GPIO0-2 boot pads unused.
+	 */
+	leds {
+		compatible = "gpio-leds";
+
+		led_status_power: led-0 {
+			function = LED_FUNCTION_STATUS;
+			gpios = <&aongpio 3 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
 	};
 };
 
