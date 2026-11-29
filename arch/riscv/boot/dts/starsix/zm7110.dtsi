@@ -423,6 +423,24 @@
 			power-domains = <&pwrc ZM7110_PD_ISP>;
 		};
 
+		voutcrg: clock-controller@295c0000 {
+			compatible = "starsix,zm7110-voutcrg";
+			reg = <0x0 0x295c0000 0x0 0x10000>;
+			clocks = <&syscrg ZM7110_SYSCLK_VOUT_SRC>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_AHB>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_AXI>,
+				 <&syscrg ZM7110_SYSCLK_VOUT_TOP_HDMITX0_MCLK>,
+				 <&syscrg ZM7110_SYSCLK_I2STX0_BCLK>,
+				 <&hdmitx0_pixelclk>;
+			clock-names = "vout_src", "vout_top_ahb",
+				      "vout_top_axi", "vout_top_hdmitx0_mclk",
+				      "i2stx0_bclk", "hdmitx0_pixelclk";
+			resets = <&syscrg ZM7110_SYSRST_VOUT_TOP_SRC>;
+			#clock-cells = <1>;
+			#reset-cells = <1>;
+			power-domains = <&pwrc ZM7110_PD_VOUT>;
+		};
+
 		sys_syscon: syscon@13030000 {
 			compatible = "starsix,zm7110-sys-syscon", "syscon", "simple-mfd";
 			reg = <0x0 0x13030000 0x0 0x1000>;
