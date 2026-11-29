@@ -1635,7 +1635,7 @@ static void dw_remove(struct platform_device *pdev)
 {
 	struct axi_dma_chip *chip = platform_get_drvdata(pdev);
 	struct dw_axi_dma *dw = chip->dw;
-	struct axi_dma_chan *chan, *_chan;
+	struct axi_dma_chan *chan;
 	u32 i;
 
 	/* Enable clk before accessing to registers */
@@ -1657,11 +1657,8 @@ static void dw_remove(struct platform_device *pdev)
 
 	of_dma_controller_free(chip->dev->of_node);
 
-	list_for_each_entry_safe(chan, _chan, &dw->dma.channels,
-			vc.chan.device_node) {
-		list_del(&chan->vc.chan.device_node);
+	list_for_each_entry(chan, &dw->dma.channels, vc.chan.device_node)
 		tasklet_kill(&chan->vc.task);
-	}
 }
 
 static const struct dev_pm_ops dw_axi_dma_pm_ops = {
