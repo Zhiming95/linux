@@ -2,3 +2,11 @@
 
 config CLK_STARSIX_ZM71X0
 	bool
+
+config CLK_STARSIX_ZM7110_PLL
+	bool "Starsix ZM7110 PLL clock support"
+	depends on ARCH_STARSIX || COMPILE_TEST
+	default ARCH_STARSIX
+	help
+	  Say yes here to support the PLL clock controller on the
+	  Starsix ZM7110 SoC.
