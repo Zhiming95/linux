@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/hwmon/starsix,zm7110-temp.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Starsix ZM7110 Temperature Sensor
+
+maintainers:
+  - Emil Renner Berthing <kernel@esmil.dk>
+
+description: |
+  Starsix Technology Co. ZM7110 embedded temperature sensor
+
+  The example reg base was corrected from the fixed-master document
+  example 0x124a0000 (invalid bare hex cells) to the actual ZM7110
+  SoC resources at 0x120e0000 / size 0x10000 used in zm7110.dtsi.
+
+properties:
+  compatible:
+    const: starsix,zm7110-temp
+
+  reg:
+    maxItems: 1
+
+  clocks:
+    minItems: 2
+    maxItems: 2
+
+  clock-names:
+    items:
+      - const: sense
+      - const: bus
+
+  '#thermal-sensor-cells':
+    const: 0
+
+  resets:
+    minItems: 2
+    maxItems: 2
+
+  reset-names:
+    items:
+      - const: sense
+      - const: bus
+
+required:
+  - compatible
+  - reg
+  - clocks
+  - clock-names
+  - resets
+  - reset-names
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/clock/starsix,zm7110-crg.h>
+    #include <dt-bindings/reset/starsix,zm7110-crg.h>
+
+    temperature-sensor@120e0000 {
+        compatible = "starsix,zm7110-temp";
+        reg = <0x0 0x120e0000 0x0 0x10000>;
+        clocks = <&syscrg ZM7110_SYSCLK_TEMP_CORE>,
+                 <&syscrg ZM7110_SYSCLK_TEMP_APB>;
+        clock-names = "sense", "bus";
+        #thermal-sensor-cells = <0>;
+        resets = <&syscrg ZM7110_SYSRST_TEMP_CORE>,
+                 <&syscrg ZM7110_SYSRST_TEMP_APB>;
+        reset-names = "sense", "bus";
+    };
