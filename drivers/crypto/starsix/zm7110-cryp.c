@@ -23,6 +23,7 @@
 #include <linux/spinlock.h>
 
 #define DRIVER_NAME             "zm7110-crypto"
+#define STARSIX_CRYP_AUTOSUSPEND_DELAY_MS	1000
 
 struct starsix_dev_list {
 	struct list_head        dev_list;
@@ -52,6 +53,17 @@ struct starsix_cryp_dev *starsix_cryp_find_dev(struct starsix_cryp_ctx *ctx)
 	spin_unlock_bh(&dev_list.lock);
 
 	return cryp;
+}
+
+int starsix_cryp_pm_get(struct starsix_cryp_dev *cryp)
+{
+	return pm_runtime_resume_and_get(cryp->dev);
+}
+
+void starsix_cryp_pm_put(struct starsix_cryp_dev *cryp)
+{
+	pm_runtime_mark_last_busy(cryp->dev);
+	pm_runtime_put_autosuspend(cryp->dev);
 }
 
 static u16 side_chan;
@@ -89,10 +101,101 @@ static void starsix_dma_cleanup(struct starsix_cryp_dev *cryp)
 	dma_release_channel(cryp->rx);
 }
 
+static int starsix_cryp_power_on(struct starsix_cryp_dev *cryp)
+{
+	int ret;
+
+	ret = clk_prepare_enable(cryp->hclk);
+	if (ret)
+		return ret;
+
+	ret = clk_prepare_enable(cryp->ahb);
+	if (ret)
+		goto err_disable_hclk;
+
+	ret = reset_control_deassert(cryp->rst);
+	if (ret)
+		goto err_rebalance_reset;
+
+	return 0;
+
+err_rebalance_reset:
+	/* Shared deassert increments its count before the provider can fail. */
+	reset_control_assert(cryp->rst);
+	clk_disable_unprepare(cryp->ahb);
+err_disable_hclk:
+	clk_disable_unprepare(cryp->hclk);
+	return ret;
+}
+
+static int starsix_cryp_power_off(struct starsix_cryp_dev *cryp)
+{
+	int ret;
+
+	ret = reset_control_assert(cryp->rst);
+	if (ret)
+		return ret;
+
+	clk_disable_unprepare(cryp->ahb);
+	clk_disable_unprepare(cryp->hclk);
+
+	return 0;
+}
+
+static int starsix_cryp_runtime_resume(struct device *dev)
+{
+	return starsix_cryp_power_on(dev_get_drvdata(dev));
+}
+
+static int starsix_cryp_runtime_suspend(struct device *dev)
+{
+	return starsix_cryp_power_off(dev_get_drvdata(dev));
+}
+
+static DEFINE_RUNTIME_DEV_PM_OPS(starsix_cryp_pm_ops,
+				 starsix_cryp_runtime_suspend,
+				 starsix_cryp_runtime_resume, NULL);
+
+static int starsix_cryp_runtime_init(struct starsix_cryp_dev *cryp)
+{
+	int ret;
+
+	ret = starsix_cryp_power_off(cryp);
+	if (ret)
+		return ret;
+
+	ret = pm_runtime_set_suspended(cryp->dev);
+	if (ret) {
+		int power_ret = starsix_cryp_power_on(cryp);
+
+		return power_ret ? power_ret : ret;
+	}
+	pm_runtime_set_autosuspend_delay(cryp->dev,
+					 STARSIX_CRYP_AUTOSUSPEND_DELAY_MS);
+	pm_runtime_use_autosuspend(cryp->dev);
+	pm_runtime_enable(cryp->dev);
+
+	return 0;
+}
+
+static void starsix_cryp_runtime_exit(struct starsix_cryp_dev *cryp)
+{
+	int ret;
+
+	ret = pm_runtime_resume_and_get(cryp->dev);
+	pm_runtime_disable(cryp->dev);
+	pm_runtime_dont_use_autosuspend(cryp->dev);
+	if (ret >= 0) {
+		pm_runtime_put_noidle(cryp->dev);
+		starsix_cryp_power_off(cryp);
+	}
+}
+
 static int starsix_cryp_probe(struct platform_device *pdev)
 {
 	struct starsix_cryp_dev *cryp;
 	struct resource *res;
+	bool pm_enabled = false;
 	int ret;
 
 	cryp = devm_kzalloc(&pdev->dev, sizeof(*cryp), GFP_KERNEL);
@@ -126,31 +229,10 @@ static int starsix_cryp_probe(struct platform_device *pdev)
 		return dev_err_probe(&pdev->dev, PTR_ERR(cryp->rst),
 				     "Error getting hardware reset line\n");
 
-	ret = clk_prepare_enable(cryp->hclk);
+	ret = starsix_cryp_power_on(cryp);
 	if (ret)
 		return dev_err_probe(&pdev->dev, ret,
-				     "Error enabling hardware reference clock\n");
-
-	ret = clk_prepare_enable(cryp->ahb);
-	if (ret) {
-		clk_disable_unprepare(cryp->hclk);
-		return dev_err_probe(&pdev->dev, ret,
-				     "Error enabling ahb reference clock\n");
-	}
-
-	ret = reset_control_deassert(cryp->rst);
-	if (ret) {
-		/*
-		 * Shared deassert increments deassert_count before
-		 * ops->deassert can fail (-ETIMEDOUT on zm71x0 poll);
-		 * assert rebalances the shared count. No exclusive/pulse.
-		 */
-		reset_control_assert(cryp->rst);
-		clk_disable_unprepare(cryp->ahb);
-		clk_disable_unprepare(cryp->hclk);
-		return dev_err_probe(&pdev->dev, ret,
-				     "Error deasserting hardware reset line\n");
-	}
+				     "Error powering on crypto hardware\n");
 
 	spin_lock(&dev_list.lock);
 	list_add(&cryp->list, &dev_list.dev_list);
@@ -170,6 +252,11 @@ static int starsix_cryp_probe(struct platform_device *pdev)
 	ret = crypto_engine_start(cryp->engine);
 	if (ret)
 		goto err_engine_start;
+
+	ret = starsix_cryp_runtime_init(cryp);
+	if (ret)
+		goto err_engine_start;
+	pm_enabled = true;
 
 	ret = starsix_aes_register_algs();
 	if (ret)
@@ -198,9 +285,10 @@ err_dma_init:
 	list_del(&cryp->list);
 	spin_unlock(&dev_list.lock);
 
-	clk_disable_unprepare(cryp->hclk);
-	clk_disable_unprepare(cryp->ahb);
-	reset_control_assert(cryp->rst);
+	if (pm_enabled)
+		starsix_cryp_runtime_exit(cryp);
+	else
+		starsix_cryp_power_off(cryp);
 
 	return ret;
 }
@@ -221,9 +309,7 @@ static void starsix_cryp_remove(struct platform_device *pdev)
 	list_del(&cryp->list);
 	spin_unlock(&dev_list.lock);
 
-	clk_disable_unprepare(cryp->hclk);
-	clk_disable_unprepare(cryp->ahb);
-	reset_control_assert(cryp->rst);
+	starsix_cryp_runtime_exit(cryp);
 }
 
 static const struct of_device_id starsix_dt_ids[] __maybe_unused = {
@@ -237,6 +323,7 @@ static struct platform_driver starsix_cryp_driver = {
 	.remove = starsix_cryp_remove,
 	.driver = {
 		.name           = DRIVER_NAME,
+		.pm             = pm_ptr(&starsix_cryp_pm_ops),
 		.of_match_table = starsix_dt_ids,
 	},
 };

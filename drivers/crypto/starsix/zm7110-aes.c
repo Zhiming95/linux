@@ -601,25 +601,32 @@ static int starsix_aes_do_one_req(struct crypto_engine *engine, void *areq)
 
 	ctx->rctx = rctx;
 
+	ret = starsix_cryp_pm_get(cryp);
+	if (ret < 0)
+		return ret;
+
 	ret = starsix_aes_hw_init(ctx);
 	if (ret)
-		return ret;
+		goto out_pm;
 
 	if (!cryp->total_in)
 		goto finish_req;
 
 	ret = starsix_aes_dma_init(cryp);
 	if (ret)
-		return ret;
+		goto out_pm;
 
 	ret = starsix_aes_map_sg(cryp, rctx->in_sg, rctx->out_sg);
 	if (ret)
-		return ret;
+		goto out_pm;
 
 finish_req:
 	starsix_aes_finish_req(ctx);
+	ret = 0;
+out_pm:
+	starsix_cryp_pm_put(cryp);
 
-	return 0;
+	return ret;
 }
 
 static int starsix_aes_init_tfm(struct crypto_skcipher *tfm,
@@ -702,11 +709,18 @@ static int starsix_aes_aead_do_one_req(struct crypto_engine *engine, void *areq)
 
 	ctx->rctx = rctx;
 
+	ret = starsix_cryp_pm_get(cryp);
+	if (ret < 0) {
+		if (cryp->assoclen)
+			kfree(rctx->adata);
+		return ret;
+	}
+
 	ret = starsix_aes_hw_init(ctx);
 	if (ret) {
 		if (cryp->assoclen)
 			kfree(rctx->adata);
-		return ret;
+		goto out_pm;
 	}
 
 	if (!cryp->assoclen)
@@ -720,7 +734,7 @@ static int starsix_aes_aead_do_one_req(struct crypto_engine *engine, void *areq)
 	kfree(rctx->adata);
 
 	if (ret)
-		return ret;
+		goto out_pm;
 
 write_text:
 	if (!cryp->total_in)
@@ -728,15 +742,18 @@ write_text:
 
 	ret = starsix_aes_dma_init(cryp);
 	if (ret)
-		return ret;
+		goto out_pm;
 
 	ret = starsix_aes_map_sg(cryp, rctx->in_sg, rctx->out_sg);
 	if (ret)
-		return ret;
+		goto out_pm;
 
 finish_req:
 	starsix_aes_finish_req(ctx);
-	return 0;
+	ret = 0;
+out_pm:
+	starsix_cryp_pm_put(cryp);
+	return ret;
 }
 
 static int starsix_aes_aead_init_tfm(struct crypto_aead *tfm,
