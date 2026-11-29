@@ -590,6 +590,24 @@
 			};
 		};
 
+		dma: dma-controller@16050000 {
+			compatible = "starsix,zm7110-axi-dma";
+			reg = <0x0 0x16050000 0x0 0x10000>;
+			clocks = <&stgcrg ZM7110_STGCLK_DMA1P_AXI>,
+				 <&stgcrg ZM7110_STGCLK_DMA1P_AHB>;
+			clock-names = "core-clk", "cfgr-clk";
+			resets = <&stgcrg ZM7110_STGRST_DMA1P_AXI>,
+				 <&stgcrg ZM7110_STGRST_DMA1P_AHB>;
+			interrupts = <73>;
+			#dma-cells = <1>;
+			dma-channels = <4>;
+			snps,dma-masters = <1>;
+			snps,data-width = <3>;
+			snps,block-size = <65536 65536 65536 65536>;
+			snps,priority = <0 1 2 3>;
+			snps,axi-max-burst-len = <16>;
+		};
+
 		uart0: serial@10000000 {
 			compatible = "starsix,zm7110-uart", "snps,dw-apb-uart";
 			reg = <0x0 0x10000000 0x0 0x10000>;
