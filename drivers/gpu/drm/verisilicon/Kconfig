@@ -33,3 +33,11 @@ config VERISILICON_VIRTUAL_DISPLAY
 	  from display controller. Output path is debugfs/dri/connector/.
 	  The content format is ARGB which Alpha is 0 for 8bits.
 	  Disabled in default.
+
+config VERISILICON_MMU
+	bool "MMU support for VeriSilicon display controller"
+	depends on DRM_VERISILICON
+	help
+	  This is a memory management function which translate virtual address
+	  to physical address. DPU MMU only do address translate, doesn't
+	  support shareable.
