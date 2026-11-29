@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: GPL-2.0
+obj-$(CONFIG_CLK_STARSIX_ZM71X0)	+= clk-starsix-zm71x0.o

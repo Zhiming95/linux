@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0
+
+config CLK_STARSIX_ZM71X0
+	bool
