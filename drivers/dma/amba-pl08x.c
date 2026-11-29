@@ -62,6 +62,7 @@
  */
 #include <linux/amba/bus.h>
 #include <linux/amba/pl08x.h>
+#include <linux/clk.h>
 #include <linux/debugfs.h>
 #include <linux/delay.h>
 #include <linux/device.h>
@@ -71,10 +72,12 @@
 #include <linux/export.h>
 #include <linux/init.h>
 #include <linux/interrupt.h>
+#include <linux/iopoll.h>
 #include <linux/module.h>
 #include <linux/of.h>
 #include <linux/of_dma.h>
 #include <linux/pm_runtime.h>
+#include <linux/reset.h>
 #include <linux/seq_file.h>
 #include <linux/slab.h>
 #include <linux/amba/pl080.h>
@@ -266,6 +269,7 @@ struct pl08x_dma_chan {
  * @has_slave: the PL08x has a slave engine (routed signals)
  * @base: virtual memory base (remapped) for the PL08x
  * @adev: the corresponding AMBA (PrimeCell) bus entry
+ * @bus_clk: optional additional bus-interface clock
  * @vd: vendor data for this PL08x variant
  * @pd: platform data passed in from the platform/machine
  * @phy_chans: array of data for the physical channels
@@ -281,6 +285,7 @@ struct pl08x_driver_data {
 	bool has_slave;
 	void __iomem *base;
 	struct amba_device *adev;
+	struct clk *bus_clk;
 	const struct vendor_data *vd;
 	struct pl08x_platform_data *pd;
 	struct pl08x_phy_chan *phy_chans;
@@ -579,17 +584,17 @@ static void pl08x_start_next_txd(struct pl08x_dma_chan *plchan)
  * For P->M transfers, disable the peripheral first to stop it filling
  * the DMAC FIFO, and then pause the DMAC.
  */
-static void pl08x_pause_phy_chan(struct pl08x_phy_chan *ch)
+static int pl08x_pause_phy_chan(struct pl08x_phy_chan *ch)
 {
 	u32 val;
-	int timeout;
+	int ret;
 
 	if (ch->ftdmac020) {
 		/* Use the enable bit on the FTDMAC020 */
 		val = readl(ch->reg_control);
 		val &= ~FTDMAC020_CH_CSR_EN;
 		writel(val, ch->reg_control);
-		return;
+		return 0;
 	}
 
 	/* Set the HALT bit and wait for the FIFO to drain */
@@ -598,13 +603,11 @@ static void pl08x_pause_phy_chan(struct pl08x_phy_chan *ch)
 	writel(val, ch->reg_config);
 
 	/* Wait for channel inactive */
-	for (timeout = 1000; timeout; timeout--) {
-		if (!pl08x_phy_channel_busy(ch))
-			break;
-		udelay(1);
-	}
-	if (pl08x_phy_channel_busy(ch))
+	ret = readl_poll_timeout_atomic(ch->reg_config, val,
+				       !(val & PL080_CONFIG_ACTIVE), 1, 1000);
+	if (ret)
 		pr_err("pl08x: channel%u timeout waiting for pause\n", ch->id);
+	return ret;
 }
 
 static void pl08x_resume_phy_chan(struct pl08x_phy_chan *ch)
@@ -1529,10 +1532,16 @@ static void pl08x_free_txd_list(struct pl08x_driver_data *pl08x,
 /*
  * The DMA ENGINE API
  */
+static int pl08x_alloc_chan_resources(struct dma_chan *chan)
+{
+	return pm_runtime_resume_and_get(chan->device->dev);
+}
+
 static void pl08x_free_chan_resources(struct dma_chan *chan)
 {
 	/* Ensure all queued descriptors are freed */
 	vchan_free_chan_resources(to_virt_chan(chan));
+	pm_runtime_put(chan->device->dev);
 }
 
 /*
@@ -2154,6 +2163,8 @@ static int pl08x_terminate_all(struct dma_chan *chan)
 	struct pl08x_dma_chan *plchan = to_pl08x_chan(chan);
 	struct pl08x_driver_data *pl08x = plchan->host;
 	unsigned long flags;
+	u32 val;
+	int ret;
 
 	spin_lock_irqsave(&plchan->vc.lock, flags);
 	if (!plchan->phychan && !plchan->at) {
@@ -2161,15 +2172,25 @@ static int pl08x_terminate_all(struct dma_chan *chan)
 		return 0;
 	}
 
-	plchan->state = PL08X_CHAN_IDLE;
-
 	if (plchan->phychan) {
+		struct pl08x_phy_chan *ch = plchan->phychan;
+
+		pl08x_terminate_phy_chan(pl08x, ch);
+		if (!ch->ftdmac020) {
+			ret = readl_poll_timeout_atomic(ch->reg_config, val,
+					       !(val & PL080_CONFIG_ACTIVE), 1, 1000);
+			if (ret) {
+				spin_unlock_irqrestore(&plchan->vc.lock, flags);
+				return ret;
+			}
+		}
 		/*
 		 * Mark physical channel as free and free any slave
 		 * signal
 		 */
 		pl08x_phy_free(plchan);
 	}
+	plchan->state = PL08X_CHAN_IDLE;
 	/* Dequeue jobs and free LLIs */
 	if (plchan->at) {
 		vchan_terminate_vdesc(&plchan->at->vd);
@@ -2194,6 +2215,7 @@ static int pl08x_pause(struct dma_chan *chan)
 {
 	struct pl08x_dma_chan *plchan = to_pl08x_chan(chan);
 	unsigned long flags;
+	int ret;
 
 	/*
 	 * Anything succeeds on channels with no physical allocation and
@@ -2205,12 +2227,13 @@ static int pl08x_pause(struct dma_chan *chan)
 		return 0;
 	}
 
-	pl08x_pause_phy_chan(plchan->phychan);
-	plchan->state = PL08X_CHAN_PAUSED;
+	ret = pl08x_pause_phy_chan(plchan->phychan);
+	if (!ret)
+		plchan->state = PL08X_CHAN_PAUSED;
 
 	spin_unlock_irqrestore(&plchan->vc.lock, flags);
 
-	return 0;
+	return ret;
 }
 
 static int pl08x_resume(struct dma_chan *chan)
@@ -2690,11 +2713,84 @@ static inline int pl08x_of_probe(struct amba_device *adev,
 }
 #endif
 
+static int pl08x_check_channel_access(struct pl08x_driver_data *pl08x)
+{
+	dma_addr_t addr;
+	void *mem;
+	u32 sample;
+	unsigned int i, available = 0;
+	int ret = 0;
+
+	if (!of_device_is_compatible(pl08x->adev->dev.of_node,
+				     "starsix,zm7110-sdma"))
+		return 0;
+	mem = dma_pool_alloc(pl08x->pool, GFP_KERNEL, &addr);
+	if (!mem)
+		return -ENOMEM;
+	sample = lower_32_bits(addr + sizeof(u32));
+	for (i = 0; i < pl08x->vd->channels; i++) {
+		struct pl08x_phy_chan *ch = &pl08x->phy_chans[i];
+		u32 cfg, old, val, restored;
+
+		cfg = readl(ch->reg_config);
+		if (cfg & (PL080_CONFIG_ENABLE | PL080_CONFIG_ACTIVE)) {
+			dev_err(&pl08x->adev->dev, "physical channel %u is active at probe\n", i);
+			ret = -EBUSY;
+			break;
+		}
+		old = readl(ch->reg_src);
+		writel(sample, ch->reg_src);
+		val = readl(ch->reg_src);
+		writel(old, ch->reg_src);
+		restored = readl(ch->reg_src);
+		if (restored != old) {
+			dev_err(&pl08x->adev->dev, "physical channel %u source restore failed\n", i);
+			ret = -EIO;
+			break;
+		}
+		ch->locked = val != sample;
+		if (ch->locked)
+			dev_warn(&pl08x->adev->dev, "physical channel %u rejects DMA source address\n", i);
+		else
+			available++;
+	}
+	dma_pool_free(pl08x->pool, mem, addr);
+	if (ret)
+		return ret;
+	if (!available)
+		return dev_err_probe(&pl08x->adev->dev, -ENODEV,
+				     "no usable physical channels\n");
+	dev_info(&pl08x->adev->dev, "%u/%u physical channels usable\n",
+		 available, pl08x->vd->channels);
+	return 0;
+}
+
+static int pl08x_runtime_suspend(struct device *dev)
+{
+	struct pl08x_driver_data *pl08x = dev_get_drvdata(dev);
+
+	clk_disable_unprepare(pl08x->bus_clk);
+	return 0;
+}
+
+static int pl08x_runtime_resume(struct device *dev)
+{
+	struct pl08x_driver_data *pl08x = dev_get_drvdata(dev);
+
+	return clk_prepare_enable(pl08x->bus_clk);
+}
+
+static const struct dev_pm_ops pl08x_pm_ops = {
+	RUNTIME_PM_OPS(pl08x_runtime_suspend, pl08x_runtime_resume, NULL)
+};
+
 static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 {
 	struct pl08x_driver_data *pl08x;
 	struct vendor_data *vd = id->data;
 	struct device_node *np = adev->dev.of_node;
+	struct reset_control *rstc;
+	struct clk *bus_clk;
 	u32 tsfr_size;
 	int ret = 0;
 	int i;
@@ -2702,6 +2798,35 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 	ret = amba_request_regions(adev, NULL);
 	if (ret)
 		return ret;
+
+	bus_clk = devm_clk_get_optional_enabled(&adev->dev, "ahb");
+	if (IS_ERR(bus_clk)) {
+		ret = PTR_ERR(bus_clk);
+		goto out_no_pl08x;
+	}
+	if (of_device_is_compatible(adev->dev.of_node, "starsix,zm7110-sdma") &&
+	    !bus_clk) {
+		ret = dev_err_probe(&adev->dev, -EINVAL, "missing AHB interface clock\n");
+		goto out_no_pl08x;
+	}
+
+	/*
+	 * Optional shared deasserted reset held for device lifetime.
+	 *
+	 * Weak master relies on amba_read_periphid()'s shared-reset
+	 * get/deassert/put only when periphid is read from silicon.
+	 * Forced arm,primecell-periphid (e.g. ZM7110 SDMA 0x00041080)
+	 * skips that path, and generic amba_probe only wires pclk/PM.
+	 * Hold our own optional shared deassert lifetime here, before
+	 * first driver MMIO, so a shared SEC_AHB assert (S31 TRNG
+	 * remove/reset) cannot reset an active PL08X user. Nodes with
+	 * no resets property get NULL and remain unaffected.
+	 */
+	rstc = devm_reset_control_get_optional_shared_deasserted(&adev->dev, NULL);
+	if (IS_ERR(rstc)) {
+		ret = PTR_ERR(rstc);
+		goto out_no_pl08x;
+	}
 
 	/* Ensure that we can do DMA */
 	ret = dma_set_mask_and_coherent(&adev->dev, DMA_BIT_MASK(32));
@@ -2717,6 +2842,7 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 
 	/* Assign useful pointers to the driver state */
 	pl08x->adev = adev;
+	pl08x->bus_clk = bus_clk;
 	pl08x->vd = vd;
 
 	pl08x->base = ioremap(adev->res.start, resource_size(&adev->res));
@@ -2750,6 +2876,7 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 	/* Initialize memcpy engine */
 	dma_cap_set(DMA_MEMCPY, pl08x->memcpy.cap_mask);
 	pl08x->memcpy.dev = &adev->dev;
+	pl08x->memcpy.device_alloc_chan_resources = pl08x_alloc_chan_resources;
 	pl08x->memcpy.device_free_chan_resources = pl08x_free_chan_resources;
 	pl08x->memcpy.device_prep_dma_memcpy = pl08x_prep_dma_memcpy;
 	pl08x->memcpy.device_tx_status = pl08x_dma_tx_status;
@@ -2776,6 +2903,7 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 		dma_cap_set(DMA_SLAVE, pl08x->slave.cap_mask);
 		dma_cap_set(DMA_CYCLIC, pl08x->slave.cap_mask);
 		pl08x->slave.dev = &adev->dev;
+		pl08x->slave.device_alloc_chan_resources = pl08x_alloc_chan_resources;
 		pl08x->slave.device_free_chan_resources =
 			pl08x_free_chan_resources;
 		pl08x->slave.device_tx_status = pl08x_dma_tx_status;
@@ -2906,6 +3034,10 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 			i, pl08x_phy_channel_busy(ch) ? "BUSY" : "FREE");
 	}
 
+	ret = pl08x_check_channel_access(pl08x);
+	if (ret)
+		goto out_no_memcpy;
+
 	/* Register as many memcpy channels as there are physical channels */
 	ret = pl08x_dma_init_virtual_channels(pl08x, &pl08x->memcpy,
 					      pl08x->vd->channels, false);
@@ -2951,6 +3083,7 @@ static int pl08x_probe(struct amba_device *adev, const struct amba_id *id)
 	dev_info(&pl08x->adev->dev, "DMA: PL%03x%s rev%u at 0x%08llx irq %d\n",
 		 amba_part(adev), pl08x->vd->pl080s ? "s" : "", amba_rev(adev),
 		 (unsigned long long)adev->res.start, adev->irq[0]);
+	pm_runtime_put(&adev->dev);
 
 	return 0;
 
@@ -2962,7 +3095,9 @@ out_no_memcpy_reg:
 out_no_slave:
 	pl08x_free_virtual_channels(&pl08x->memcpy);
 out_no_memcpy:
+	free_irq(adev->irq[0], pl08x);
 	kfree(pl08x->phy_chans);
+	goto out_no_irq;
 out_no_phychans:
 	free_irq(adev->irq[0], pl08x);
 out_no_irq:
@@ -3055,6 +3190,7 @@ MODULE_DEVICE_TABLE(amba, pl08x_ids);
 
 static struct amba_driver pl08x_amba_driver = {
 	.drv.name	= DRIVER_NAME,
+	.drv.pm		= pm_ptr(&pl08x_pm_ops),
 	.id_table	= pl08x_ids,
 	.probe		= pl08x_probe,
 };
