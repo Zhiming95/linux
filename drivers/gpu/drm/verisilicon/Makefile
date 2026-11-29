@@ -11,4 +11,5 @@ vs_drm-objs := vs_dc_hw.o \
 
 vs_drm-$(CONFIG_VERISILICON_VIRTUAL_DISPLAY) += vs_virtual.o
 vs_drm-$(CONFIG_VERISILICON_MMU) += vs_dc_mmu.o
+vs_drm-$(CONFIG_VERISILICON_DEC) += vs_dc_dec.o
 obj-$(CONFIG_DRM_VERISILICON) += vs_drm.o

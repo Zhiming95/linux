@@ -41,3 +41,11 @@ config VERISILICON_MMU
 	  This is a memory management function which translate virtual address
 	  to physical address. DPU MMU only do address translate, doesn't
 	  support shareable.
+
+config VERISILICON_DEC
+	bool "DEC support for VeriSilicon display controller"
+	depends on DRM_VERISILICON
+	help
+	  This is a decompression function which reads compressed pixels from
+	  external memory (DDR or SRAM) under DPU's control, then it decompress
+	  comprssed pixels before returing these pixels to DPU.
