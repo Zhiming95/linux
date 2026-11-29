@@ -20,7 +20,9 @@ allOf:
 
 properties:
   compatible:
-    const: starfive,jh7110-pwmdac
+    enum:
+      - starfive,jh7110-pwmdac
+      - starsix,zm7110-pwmdac
 
   reg:
     maxItems: 1

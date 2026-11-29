@@ -16,6 +16,7 @@
 #include <linux/interrupt.h>
 #include <linux/io.h>
 #include <linux/module.h>
+#include <linux/of.h>
 #include <linux/pm_runtime.h>
 #include <linux/reset.h>
 #include <linux/slab.h>
@@ -94,6 +95,7 @@ struct jh7110_pwmdac_dev {
 	struct clk_bulk_data clks[2];
 	struct reset_control *rst_apb;
 	struct device *dev;
+	bool is_zm7110;
 	struct snd_dmaengine_dai_dma_data play_dma_data;
 	u32 saved_ctrl;
 };
@@ -193,13 +195,13 @@ static void jh7110_pwmdac_set_data_shift(struct jh7110_pwmdac_dev *dev)
 	jh7110_pwmdac_write_reg(dev->base, JH7110_PWMDAC_CTRL, value);
 }
 
-static void jh7110_pwmdac_set(struct jh7110_pwmdac_dev *dev)
+static void jh7110_pwmdac_configure(struct jh7110_pwmdac_dev *dev)
 {
 	jh7110_pwmdac_set_shift(dev);
 	jh7110_pwmdac_set_duty_cycle(dev);
 	jh7110_pwmdac_set_cnt_n(dev);
-	jh7110_pwmdac_set_enable(dev, true);
-
+	if (!dev->is_zm7110)
+		jh7110_pwmdac_set_enable(dev, true);
 	jh7110_pwmdac_set_data_change(dev);
 	jh7110_pwmdac_set_data_mode(dev);
 	jh7110_pwmdac_set_data_shift(dev);
@@ -213,12 +215,48 @@ static void jh7110_pwmdac_stop(struct jh7110_pwmdac_dev *dev)
 static int jh7110_pwmdac_startup(struct snd_pcm_substream *substream,
 				 struct snd_soc_dai *dai)
 {
+	struct jh7110_pwmdac_dev *dev = snd_soc_dai_get_drvdata(dai);
 	struct snd_soc_pcm_runtime *rtd = snd_soc_substream_to_rtd(substream);
 	struct snd_soc_dai_link *dai_link = rtd->dai_link;
 
 	dai_link->trigger_stop = SND_SOC_TRIGGER_ORDER_LDC;
 
+	/* Allow a cyclic DMA block to drain within the 50 ms AXI DMA stop timeout. */
+	if (dev->is_zm7110)
+		return snd_pcm_hw_constraint_minmax(substream->runtime,
+						    SNDRV_PCM_HW_PARAM_PERIOD_TIME,
+						    0, 40000);
+
 	return 0;
+}
+
+static unsigned long jh7110_pwmdac_core_rate(struct jh7110_pwmdac_dev *dev,
+					     unsigned long rate8)
+{
+	struct clk *core = dev->clks[1].clk;
+	unsigned long rate10 = 4 * rate8;
+	unsigned long request = rate8 + 64;
+	unsigned long tolerance;
+	long legacy, candidate;
+
+	dev->cfg.shift = PWMDAC_SHIFT_8;
+	if (!dev->is_zm7110)
+		return request;
+
+	legacy = clk_round_rate(core, request);
+	if (legacy <= 0)
+		return request;
+
+	/* A 10-bit PWM period needs four times as many clock ticks. */
+	tolerance = 4 * abs_diff((unsigned long)legacy, rate8);
+	/* The integer divider rounds down. Allow the same PCM rate error as 8-bit. */
+	candidate = clk_round_rate(core, rate10 + tolerance);
+	if (candidate > 0 && abs_diff((unsigned long)candidate, rate10) <= tolerance) {
+		dev->cfg.shift = PWMDAC_SHIFT_10;
+		return rate10 + tolerance;
+	}
+
+	return request;
 }
 
 static int jh7110_pwmdac_hw_params(struct snd_pcm_substream *substream,
@@ -277,19 +315,17 @@ static int jh7110_pwmdac_hw_params(struct snd_pcm_substream *substream,
 		return -EINVAL;
 	}
 
-	/*
-	 * The clock rate always rounds down when using clk_set_rate()
-	 * so increase the rate a bit
-	 */
-	core_clk_rate += 64;
-	jh7110_pwmdac_set(dev);
-
+	core_clk_rate = jh7110_pwmdac_core_rate(dev, core_clk_rate);
+	if (!dev->is_zm7110)
+		jh7110_pwmdac_configure(dev);
 	ret = clk_set_rate(dev->clks[1].clk, core_clk_rate);
 	if (ret)
 		return dev_err_probe(dai->dev, ret,
 				     "failed to set rate %lu for core clock\n",
 				     core_clk_rate);
 
+	if (dev->is_zm7110)
+		jh7110_pwmdac_configure(dev);
 	return 0;
 }
 
@@ -303,7 +339,9 @@ static int jh7110_pwmdac_trigger(struct snd_pcm_substream *substream, int cmd,
 	case SNDRV_PCM_TRIGGER_START:
 	case SNDRV_PCM_TRIGGER_RESUME:
 	case SNDRV_PCM_TRIGGER_PAUSE_RELEASE:
-		jh7110_pwmdac_set(dev);
+		jh7110_pwmdac_configure(dev);
+		if (dev->is_zm7110)
+			jh7110_pwmdac_set_enable(dev, true);
 		break;
 
 	case SNDRV_PCM_TRIGGER_STOP:
@@ -440,6 +478,39 @@ static void jh7110_pwmdac_init_params(struct jh7110_pwmdac_dev *dev)
 	dev->play_dma_data.maxburst = 16;
 }
 
+static void jh7110_pwmdac_disable_pm(void *data)
+{
+	struct device *dev = data;
+
+	pm_runtime_disable(dev);
+	if (!pm_runtime_status_suspended(dev))
+		jh7110_pwmdac_runtime_suspend(dev);
+	pm_runtime_set_suspended(dev);
+}
+
+static int jh7110_pwmdac_register_legacy(struct device *dev)
+{
+	int ret;
+
+	ret = devm_snd_soc_register_component(dev, &jh7110_pwmdac_component,
+					      &jh7110_pwmdac_dai, 1);
+	if (ret)
+		return dev_err_probe(dev, ret, "failed to register dai\n");
+
+	ret = devm_snd_dmaengine_pcm_register(dev, NULL, 0);
+	if (ret)
+		return dev_err_probe(dev, ret, "failed to register pcm\n");
+
+	pm_runtime_enable(dev);
+	if (pm_runtime_enabled(dev))
+		return 0;
+
+	ret = jh7110_pwmdac_runtime_resume(dev);
+	if (ret)
+		pm_runtime_disable(dev);
+	return ret;
+}
+
 static int jh7110_pwmdac_probe(struct platform_device *pdev)
 {
 	struct jh7110_pwmdac_dev *dev;
@@ -472,38 +543,47 @@ static int jh7110_pwmdac_probe(struct platform_device *pdev)
 	jh7110_pwmdac_init_params(dev);
 
 	dev->dev = &pdev->dev;
+	dev->is_zm7110 = of_device_is_compatible(pdev->dev.of_node,
+					       "starsix,zm7110-pwmdac");
 	dev_set_drvdata(&pdev->dev, dev);
-	ret = devm_snd_soc_register_component(&pdev->dev,
-					      &jh7110_pwmdac_component,
-					      &jh7110_pwmdac_dai, 1);
-	if (ret)
-		return dev_err_probe(&pdev->dev, ret, "failed to register dai\n");
 
-	ret = devm_snd_dmaengine_pcm_register(&pdev->dev, NULL, 0);
+	if (!dev->is_zm7110)
+		return jh7110_pwmdac_register_legacy(dev->dev);
+
+	pm_runtime_enable(dev->dev);
+	if (!pm_runtime_enabled(dev->dev)) {
+		ret = jh7110_pwmdac_runtime_resume(dev->dev);
+		if (ret) {
+			pm_runtime_disable(dev->dev);
+			return ret;
+		}
+	}
+	ret = devm_add_action_or_reset(dev->dev, jh7110_pwmdac_disable_pm, dev->dev);
+	if (ret)
+		return ret;
+
+	ret = devm_snd_dmaengine_pcm_register(&pdev->dev, NULL,
+					      SND_DMAENGINE_PCM_FLAG_PER_OPEN);
 	if (ret)
 		return dev_err_probe(&pdev->dev, ret, "failed to register pcm\n");
 
-	pm_runtime_enable(dev->dev);
-	if (!pm_runtime_enabled(&pdev->dev)) {
-		ret = jh7110_pwmdac_runtime_resume(&pdev->dev);
-		if (ret)
-			goto err_pm_disable;
-	}
-
+	ret = devm_snd_soc_register_component(dev->dev, &jh7110_pwmdac_component,
+					      &jh7110_pwmdac_dai, 1);
+	if (ret)
+		return dev_err_probe(dev->dev, ret, "failed to register dai\n");
 	return 0;
-
-err_pm_disable:
-	pm_runtime_disable(&pdev->dev);
-
-	return ret;
 }
 
 static void jh7110_pwmdac_remove(struct platform_device *pdev)
 {
-	pm_runtime_disable(&pdev->dev);
+	struct jh7110_pwmdac_dev *dev = platform_get_drvdata(pdev);
+
+	if (!dev->is_zm7110)
+		pm_runtime_disable(&pdev->dev);
 }
 
 static const struct of_device_id jh7110_pwmdac_of_match[] = {
+	{ .compatible = "starsix,zm7110-pwmdac" },
 	{ .compatible = "starfive,jh7110-pwmdac" },
 	{ /* sentinel */ }
 };

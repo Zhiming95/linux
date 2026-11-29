@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 menu "StarFive"
-	depends on COMPILE_TEST || ARCH_STARFIVE
+	depends on COMPILE_TEST || ARCH_STARFIVE || ARCH_STARSIX
 	depends on HAVE_CLK
 
 config SND_SOC_JH7110_PWMDAC
@@ -13,6 +13,7 @@ config SND_SOC_JH7110_PWMDAC
 
 config SND_SOC_JH7110_TDM
 	tristate "JH7110 TDM device driver"
+	depends on COMPILE_TEST || ARCH_STARFIVE
 	select SND_SOC_GENERIC_DMAENGINE_PCM
 	help
 	  Say Y or M if you want to add support for StarFive TDM driver.
