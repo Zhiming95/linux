@@ -80,6 +80,9 @@ struct cqspi_st {
 	struct platform_device	*pdev;
 	struct spi_controller	*host;
 	struct clk_bulk_data	clks[CLK_QSPI_NUM];
+	struct reset_control	*rstc;
+	struct reset_control	*rstc_ocp;
+	struct reset_control	*rstc_ref;
 	unsigned int		sclk;
 
 	void __iomem		*iobase;
@@ -115,6 +118,7 @@ struct cqspi_st {
 	bool			disable_stig_mode;
 	refcount_t		refcount;
 	refcount_t		inflight_ops;
+	struct task_struct	*remove_task;
 
 	const struct cqspi_driver_platdata *ddata;
 };
@@ -126,6 +130,11 @@ struct cqspi_driver_platdata {
 				 u_char *rxbuf, loff_t from_addr, size_t n_rx);
 	u32 (*get_dma_status)(struct cqspi_st *cqspi);
 };
+
+static bool cqspi_is_remove_task(struct cqspi_st *cqspi)
+{
+	return READ_ONCE(cqspi->remove_task) == current;
+}
 
 /* Operation timeout value */
 #define CQSPI_TIMEOUT_MS			500
@@ -741,7 +750,7 @@ static int cqspi_indirect_read_execute(struct cqspi_flash_pdata *f_pdata,
 	u8 *rxbuf_end = rxbuf + n_rx;
 	int ret = 0;
 
-	if (!refcount_read(&cqspi->refcount))
+	if (!refcount_read(&cqspi->refcount) && !cqspi_is_remove_task(cqspi))
 		return -ENODEV;
 
 	writel(from_addr, reg_base + CQSPI_REG_INDIRECTRDSTARTADDR);
@@ -1078,7 +1087,7 @@ static int cqspi_indirect_write_execute(struct cqspi_flash_pdata *f_pdata,
 	unsigned int write_bytes;
 	int ret;
 
-	if (!refcount_read(&cqspi->refcount))
+	if (!refcount_read(&cqspi->refcount) && !cqspi_is_remove_task(cqspi))
 		return -ENODEV;
 
 	writel(to_addr, reg_base + CQSPI_REG_INDIRECTWRSTARTADDR);
@@ -1475,11 +1484,14 @@ static int cqspi_exec_mem_op(struct spi_mem *mem, const struct spi_mem_op *op)
 	struct cqspi_st *cqspi = spi_controller_get_devdata(mem->spi->controller);
 	struct device *dev = &cqspi->pdev->dev;
 	const struct cqspi_driver_platdata *ddata = of_device_get_match_data(dev);
+	bool use_runtime_pm = !(ddata &&
+				(ddata->quirks & CQSPI_DISABLE_RUNTIME_PM));
+	bool remove_task = cqspi_is_remove_task(cqspi);
 
-	if (refcount_read(&cqspi->inflight_ops) == 0)
+	if (refcount_read(&cqspi->inflight_ops) == 0 && !remove_task)
 		return -ENODEV;
 
-	if (!(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM))) {
+	if (use_runtime_pm) {
 		ret = pm_runtime_resume_and_get(dev);
 		if (ret) {
 			dev_err(&mem->spi->dev, "resume failed with %d\n", ret);
@@ -1487,29 +1499,35 @@ static int cqspi_exec_mem_op(struct spi_mem *mem, const struct spi_mem_op *op)
 		}
 	}
 
-	if (!refcount_read(&cqspi->refcount))
-		return -EBUSY;
+	if (!refcount_read(&cqspi->refcount) && !remove_task)
+		goto put_rpm;
 
-	refcount_inc(&cqspi->inflight_ops);
+	if (!remove_task)
+		refcount_inc(&cqspi->inflight_ops);
 
-	if (!refcount_read(&cqspi->refcount)) {
+	if (!refcount_read(&cqspi->refcount) && !remove_task) {
 		if (refcount_read(&cqspi->inflight_ops))
 			refcount_dec(&cqspi->inflight_ops);
-		return -EBUSY;
+		goto put_rpm;
 	}
 
 	ret = cqspi_mem_process(mem, op);
 
-	if (!(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM)))
+	if (use_runtime_pm)
 		pm_runtime_put_autosuspend(dev);
 
 	if (ret)
 		dev_err(&mem->spi->dev, "operation failed with %d\n", ret);
 
-	if (refcount_read(&cqspi->inflight_ops) > 1)
+	if (!remove_task && refcount_read(&cqspi->inflight_ops) > 1)
 		refcount_dec(&cqspi->inflight_ops);
 
 	return ret;
+
+put_rpm:
+	if (use_runtime_pm)
+		pm_runtime_put_autosuspend(dev);
+	return -EBUSY;
 }
 
 static bool cqspi_supports_mem_op(struct spi_mem *mem,
@@ -1784,7 +1802,6 @@ static int cqspi_setup_flash(struct cqspi_st *cqspi)
 static int cqspi_probe(struct platform_device *pdev)
 {
 	const struct cqspi_driver_platdata *ddata;
-	struct reset_control *rstc, *rstc_ocp, *rstc_ref;
 	struct device *dev = &pdev->dev;
 	struct spi_controller *host;
 	struct resource *res_ahb;
@@ -1877,36 +1894,37 @@ static int cqspi_probe(struct platform_device *pdev)
 	}
 
 	/* Obtain QSPI reset control */
-	rstc = devm_reset_control_get_optional_exclusive(dev, "qspi");
-	if (IS_ERR(rstc)) {
-		ret = PTR_ERR(rstc);
+	cqspi->rstc = devm_reset_control_get_optional_exclusive(dev, "qspi");
+	if (IS_ERR(cqspi->rstc)) {
+		ret = PTR_ERR(cqspi->rstc);
 		dev_err(dev, "Cannot get QSPI reset.\n");
 		goto disable_clks;
 	}
 
-	rstc_ocp = devm_reset_control_get_optional_exclusive(dev, "qspi-ocp");
-	if (IS_ERR(rstc_ocp)) {
-		ret = PTR_ERR(rstc_ocp);
+	cqspi->rstc_ocp = devm_reset_control_get_optional_exclusive(dev, "qspi-ocp");
+	if (IS_ERR(cqspi->rstc_ocp)) {
+		ret = PTR_ERR(cqspi->rstc_ocp);
 		dev_err(dev, "Cannot get QSPI OCP reset.\n");
 		goto disable_clks;
 	}
 
 	if (cqspi->is_jh7110 || cqspi->is_zm7110) {
-		rstc_ref = devm_reset_control_get_optional_exclusive(dev, "rstc_ref");
-		if (IS_ERR(rstc_ref)) {
-			ret = PTR_ERR(rstc_ref);
+		cqspi->rstc_ref =
+			devm_reset_control_get_optional_exclusive(dev, "rstc_ref");
+		if (IS_ERR(cqspi->rstc_ref)) {
+			ret = PTR_ERR(cqspi->rstc_ref);
 			dev_err(dev, "Cannot get QSPI REF reset.\n");
 			goto disable_clks;
 		}
-		reset_control_assert(rstc_ref);
-		reset_control_deassert(rstc_ref);
+		reset_control_assert(cqspi->rstc_ref);
+		reset_control_deassert(cqspi->rstc_ref);
 	}
 
-	reset_control_assert(rstc);
-	reset_control_deassert(rstc);
+	reset_control_assert(cqspi->rstc);
+	reset_control_deassert(cqspi->rstc);
 
-	reset_control_assert(rstc_ocp);
-	reset_control_deassert(rstc_ocp);
+	reset_control_assert(cqspi->rstc_ocp);
+	reset_control_deassert(cqspi->rstc_ocp);
 
 	cqspi->master_ref_clk_hz = clk_get_rate(cqspi->clks[CLK_QSPI_REF].clk);
 	if (!cqspi->is_rzn1) {
@@ -2021,29 +2039,33 @@ static void cqspi_remove(struct platform_device *pdev)
 	int ret = 0;
 
 	ddata = of_device_get_match_data(dev);
+	if (!(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM)))
+		ret = pm_runtime_resume_and_get(dev);
 
+	WRITE_ONCE(cqspi->remove_task, current);
 	refcount_set(&cqspi->refcount, 0);
 
 	if (!refcount_dec_and_test(&cqspi->inflight_ops))
 		cqspi_wait_idle(cqspi);
 
 	spi_unregister_controller(cqspi->host);
+	WRITE_ONCE(cqspi->remove_task, NULL);
 
 	if (cqspi->rx_chan)
 		dma_release_channel(cqspi->rx_chan);
 
-	cqspi_controller_enable(cqspi, 0);
-
-
-	if (!(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM)))
-		ret = pm_runtime_get_sync(&pdev->dev);
-
-	if (ret >= 0)
+	if (ret >= 0) {
+		cqspi_controller_enable(cqspi, 0);
+		reset_control_assert(cqspi->rstc_ref);
+		reset_control_assert(cqspi->rstc);
+		reset_control_assert(cqspi->rstc_ocp);
 		clk_bulk_disable_unprepare(CLK_QSPI_NUM, cqspi->clks);
+	}
 
 	if (!(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM))) {
-		pm_runtime_put_sync(&pdev->dev);
-		pm_runtime_disable(&pdev->dev);
+		pm_runtime_disable(dev);
+		if (ret >= 0)
+			pm_runtime_put_noidle(dev);
 	}
 }
 
