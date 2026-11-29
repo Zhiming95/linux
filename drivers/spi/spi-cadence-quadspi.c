@@ -1486,7 +1486,7 @@ static int cqspi_exec_mem_op(struct spi_mem *mem, const struct spi_mem_op *op)
 	const struct cqspi_driver_platdata *ddata = of_device_get_match_data(dev);
 	bool use_runtime_pm = !(ddata &&
 				(ddata->quirks & CQSPI_DISABLE_RUNTIME_PM));
-	bool remove_task = cqspi_is_remove_task(cqspi);
+	bool remove_task = cqspi->is_zm7110 && cqspi_is_remove_task(cqspi);
 
 	if (refcount_read(&cqspi->inflight_ops) == 0 && !remove_task)
 		return -ENODEV;
@@ -1525,7 +1525,7 @@ static int cqspi_exec_mem_op(struct spi_mem *mem, const struct spi_mem_op *op)
 	return ret;
 
 put_rpm:
-	if (use_runtime_pm)
+	if (cqspi->is_zm7110 && use_runtime_pm)
 		pm_runtime_put_autosuspend(dev);
 	return -EBUSY;
 }
@@ -1843,7 +1843,7 @@ static int cqspi_probe(struct platform_device *pdev)
 	}
 
 	/* Obtain QSPI clocks. */
-	if (of_property_present(dev->of_node, "clock-names")) {
+	if (cqspi->is_zm7110 && of_property_present(dev->of_node, "clock-names")) {
 		cqspi->clks[CLK_QSPI_REF].id = "ref";
 		cqspi->clks[CLK_QSPI_APB].id = "apb";
 		cqspi->clks[CLK_QSPI_AHB].id = "ahb";
@@ -2039,20 +2039,36 @@ static void cqspi_remove(struct platform_device *pdev)
 	int ret = 0;
 
 	ddata = of_device_get_match_data(dev);
-	if (!(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM)))
+	if (cqspi->is_zm7110 &&
+	    !(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM)))
 		ret = pm_runtime_resume_and_get(dev);
 
-	WRITE_ONCE(cqspi->remove_task, current);
+	if (cqspi->is_zm7110)
+		WRITE_ONCE(cqspi->remove_task, current);
 	refcount_set(&cqspi->refcount, 0);
 
 	if (!refcount_dec_and_test(&cqspi->inflight_ops))
 		cqspi_wait_idle(cqspi);
 
 	spi_unregister_controller(cqspi->host);
-	WRITE_ONCE(cqspi->remove_task, NULL);
+	if (cqspi->is_zm7110)
+		WRITE_ONCE(cqspi->remove_task, NULL);
 
 	if (cqspi->rx_chan)
 		dma_release_channel(cqspi->rx_chan);
+
+	if (!cqspi->is_zm7110) {
+		cqspi_controller_enable(cqspi, 0);
+		if (!(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM)))
+			ret = pm_runtime_get_sync(dev);
+		if (ret >= 0)
+			clk_bulk_disable_unprepare(CLK_QSPI_NUM, cqspi->clks);
+		if (!(ddata && (ddata->quirks & CQSPI_DISABLE_RUNTIME_PM))) {
+			pm_runtime_put_sync(dev);
+			pm_runtime_disable(dev);
+		}
+		return;
+	}
 
 	if (ret >= 0) {
 		cqspi_controller_enable(cqspi, 0);
