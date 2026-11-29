@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/rng/starsix,zm7110-trng.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Starsix ZM7110 True Random Number Generator
+
+maintainers:
+  - Hal Feng <hal.feng@starsixtech.com>
+
+properties:
+  compatible:
+    const: starsix,zm7110-trng
+
+  reg:
+    maxItems: 1
+
+  interrupts:
+    maxItems: 1
+
+  clocks:
+    minItems: 2
+    maxItems: 2
+
+  clock-names:
+    items:
+      - const: hclk
+      - const: ahb
+
+  resets:
+    maxItems: 1
+
+required:
+  - compatible
+  - reg
+  - interrupts
+  - clocks
+  - clock-names
+  - resets
+
+additionalProperties: true
+
+...
