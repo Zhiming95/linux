@@ -270,6 +270,27 @@
 				 <&syscrg ZM7110_SYSRST_WDT_CORE>;
 		};
 
+		/* S35: SDMA node from fixed-master bc6de592 zm7110.dtsi.
+		 * Resources: 16008000/0x4000/IRQ29, SEC_AHB/SEC_MISC_AHB clocks
+		 * and the shared SEC_AHB reset
+		 * (same shared reset line as S31 TRNG). No consumers.
+		 */
+		sdma: dma-controller@16008000 {
+			compatible = "starsix,zm7110-sdma", "arm,pl080", "arm,primecell";
+			arm,primecell-periphid = <0x00041080>;
+			reg = <0x0 0x16008000 0x0 0x4000>;
+			interrupts = <29>;
+			clocks = <&stgcrg ZM7110_STGCLK_SEC_MISC_AHB>,
+				 <&stgcrg ZM7110_STGCLK_SEC_AHB>;
+			clock-names = "apb_pclk", "ahb";
+			resets = <&stgcrg ZM7110_STGRST_SEC_AHB>;
+			lli-bus-interface-ahb1;
+			mem-bus-interface-ahb1;
+			memcpy-burst-size = <256>;
+			memcpy-bus-width = <32>;
+			#dma-cells = <2>;
+		};
+
 		/* S31: resource contract from fixed-master zm7110.dtsi */
 		rng: rng@1600c000 {
 			compatible = "starsix,zm7110-trng";
