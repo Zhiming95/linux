@@ -270,6 +270,17 @@
 				 <&syscrg ZM7110_SYSRST_WDT_CORE>;
 		};
 
+		/* S31: resource contract from fixed-master zm7110.dtsi */
+		rng: rng@1600c000 {
+			compatible = "starsix,zm7110-trng";
+			reg = <0x0 0x1600c000 0x0 0x4000>;
+			clocks = <&stgcrg ZM7110_STGCLK_SEC_AHB>,
+				 <&stgcrg ZM7110_STGCLK_SEC_MISC_AHB>;
+			clock-names = "hclk", "ahb";
+			resets = <&stgcrg ZM7110_STGRST_SEC_AHB>;
+			interrupts = <30>;
+		};
+
 		/* S17: resource contract from fixed-master / S4 validation dtsi */
 		rtc: rtc@17040000 {
 			compatible = "starsix,zm7110-rtc";
