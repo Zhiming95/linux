@@ -1826,6 +1826,12 @@ static int cqspi_probe(struct platform_device *pdev)
 	}
 
 	/* Obtain QSPI clocks. */
+	if (of_property_present(dev->of_node, "clock-names")) {
+		cqspi->clks[CLK_QSPI_REF].id = "ref";
+		cqspi->clks[CLK_QSPI_APB].id = "apb";
+		cqspi->clks[CLK_QSPI_AHB].id = "ahb";
+	}
+
 	ret = devm_clk_bulk_get_optional(dev, CLK_QSPI_NUM, cqspi->clks);
 	if (ret)
 		return dev_err_probe(dev, ret, "Failed to get clocks\n");
