@@ -229,6 +229,17 @@
 			cache-unified;
 		};
 
+		aongpio: pinctrl@17020000 {
+			compatible = "starsix,zm7110-aon-pinctrl";
+			reg = <0x0 0x17020000 0x0 0x10000>;
+			resets = <&aoncrg ZM7110_AONRST_IOMUX>;
+			interrupts = <85>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+			gpio-controller;
+			#gpio-cells = <2>;
+		};
+
 		stgcrg: clock-controller@10230000 {
 			compatible = "starsix,zm7110-stgcrg";
 			reg = <0x0 0x10230000 0x0 0x10000>;
