@@ -109,6 +109,7 @@ struct cqspi_st {
 	bool			slow_sram;
 	bool			apb_ahb_hazard;
 
+	bool			is_zm7110; /* Flag for Starsix ZM7110 SoC */
 	bool			is_jh7110; /* Flag for StarFive JH7110 SoC */
 	bool			is_rzn1; /* Flag for Renesas RZ/N1 SoC */
 	bool			disable_stig_mode;
@@ -1799,6 +1800,8 @@ static int cqspi_probe(struct platform_device *pdev)
 	host->mem_caps = &cqspi_mem_caps;
 
 	cqspi = spi_controller_get_devdata(host);
+	if (of_device_is_compatible(pdev->dev.of_node, "starsix,zm7110-qspi"))
+		cqspi->is_zm7110 = true;
 	if (of_device_is_compatible(pdev->dev.of_node, "starfive,jh7110-qspi"))
 		cqspi->is_jh7110 = true;
 	if (of_device_is_compatible(pdev->dev.of_node, "renesas,rzn1-qspi"))
@@ -1882,7 +1885,7 @@ static int cqspi_probe(struct platform_device *pdev)
 		goto disable_clks;
 	}
 
-	if (cqspi->is_jh7110) {
+	if (cqspi->is_jh7110 || cqspi->is_zm7110) {
 		rstc_ref = devm_reset_control_get_optional_exclusive(dev, "rstc_ref");
 		if (IS_ERR(rstc_ref)) {
 			ret = PTR_ERR(rstc_ref);
@@ -2136,6 +2139,10 @@ static const struct cqspi_driver_platdata versal2_ospi = {
 	.get_dma_status = cqspi_get_versal_dma_status,
 };
 
+static const struct cqspi_driver_platdata zm7110_qspi = {
+	.quirks = CQSPI_DISABLE_DAC_MODE,
+};
+
 static const struct cqspi_driver_platdata jh7110_qspi = {
 	.quirks = CQSPI_DISABLE_DAC_MODE,
 };
@@ -2157,6 +2164,10 @@ static const struct cqspi_driver_platdata renesas_rzn1_qspi = {
 };
 
 static const struct of_device_id cqspi_dt_ids[] = {
+	{
+		.compatible = "starsix,zm7110-qspi",
+		.data = &zm7110_qspi,
+	},
 	{
 		.compatible = "cdns,qspi-nor",
 		.data = &cdns_qspi,
