@@ -234,6 +234,18 @@ config CAN_XILINXCAN
 	  Xilinx CAN driver. This driver supports both soft AXI CAN IP and
 	  Zynq CANPS IP.
 
+config CAN_IPMS
+	tristate "Fraunhofer IPMS CAN controller"
+	depends on OF && HAS_IOMEM
+	depends on COMMON_CLK
+	help
+	  Support for the Fraunhofer IPMS CAN controller integrated in the
+	  Starsix ZM7110 SoC. The controller supports Classical CAN 2.0B and
+	  internal loopback mode.
+
+	  To compile this driver as a module, choose M here: the module will
+	  be called ipms_canfd.
+
 source "drivers/net/can/c_can/Kconfig"
 source "drivers/net/can/cc770/Kconfig"
 source "drivers/net/can/ctucanfd/Kconfig"
