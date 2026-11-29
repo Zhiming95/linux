@@ -9,4 +9,5 @@ vs_drm-objs := vs_dc_hw.o \
 		vs_plane.o \
 		vs_simple_enc.o
 
+vs_drm-$(CONFIG_VERISILICON_VIRTUAL_DISPLAY) += vs_virtual.o
 obj-$(CONFIG_DRM_VERISILICON) += vs_drm.o

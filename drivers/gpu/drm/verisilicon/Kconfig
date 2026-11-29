@@ -23,3 +23,13 @@ config SOC_STARFIVE_EVB_VOUT
 config SOC_STARFIVE_VF2_VOUT
 	bool
 	default n
+
+config VERISILICON_VIRTUAL_DISPLAY
+	bool "display content output to debugfs file"
+	depends on DRM_VERISILICON
+	select DEBUG_FS
+	help
+	  This is a debug feature which capture video content output
+	  from display controller. Output path is debugfs/dri/connector/.
+	  The content format is ARGB which Alpha is 0 for 8bits.
+	  Disabled in default.
