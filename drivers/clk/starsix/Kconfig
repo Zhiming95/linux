@@ -46,3 +46,11 @@ config CLK_STARSIX_ZM7110_ISP
 	help
 	  Say yes here to support the image signal processor clock
 	  controller on the Starsix ZM7110 SoC.
+
+config CLK_STARSIX_ZM7110_VOUT
+	tristate "Starsix ZM7110 video output clock support"
+	depends on CLK_STARSIX_ZM7110_SYS && JH71XX_PMU
+	default y if ARCH_STARSIX
+	help
+	  Say yes here to support the video output clock controller
+	  on the Starsix ZM7110 SoC.
