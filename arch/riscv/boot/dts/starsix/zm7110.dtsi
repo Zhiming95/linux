@@ -479,6 +479,25 @@
 			power-domains = <&pwrc ZM7110_PD_VOUT>;
 		};
 
+		qspi: spi@13010000 {
+			compatible = "starsix,zm7110-qspi", "cdns,qspi-nor";
+			reg = <0x0 0x13010000 0x0 0x10000>,
+			      <0x0 0x21000000 0x0 0x400000>;
+			interrupts = <25>;
+			clocks = <&syscrg ZM7110_SYSCLK_QSPI_REF>,
+				 <&syscrg ZM7110_SYSCLK_QSPI_AHB>,
+				 <&syscrg ZM7110_SYSCLK_QSPI_APB>;
+			clock-names = "ref", "ahb", "apb";
+			resets = <&syscrg ZM7110_SYSRST_QSPI_APB>,
+				 <&syscrg ZM7110_SYSRST_QSPI_AHB>,
+				 <&syscrg ZM7110_SYSRST_QSPI_REF>;
+			reset-names = "qspi", "qspi-ocp", "rstc_ref";
+			cdns,fifo-depth = <256>;
+			cdns,fifo-width = <4>;
+			cdns,trigger-address = <0x0>;
+			status = "disabled";
+		};
+
 		sys_syscon: syscon@13030000 {
 			compatible = "starsix,zm7110-sys-syscon", "syscon", "simple-mfd";
 			reg = <0x0 0x13030000 0x0 0x1000>;
