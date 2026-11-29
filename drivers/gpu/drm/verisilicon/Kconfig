@@ -49,3 +49,11 @@ config VERISILICON_DEC
 	  This is a decompression function which reads compressed pixels from
 	  external memory (DDR or SRAM) under DPU's control, then it decompress
 	  comprssed pixels before returing these pixels to DPU.
+
+config STARFIVE_INNO_HDMI
+	bool "ZM7110 Innosilicon HDMI transmitter"
+	depends on DRM_VERISILICON
+	help
+	  Enable the Innosilicon HDMI transmitter used by the ZM7110
+	  display pipeline. This option covers video output only; HDMI
+	  audio is kept outside the S22 validation scope.
