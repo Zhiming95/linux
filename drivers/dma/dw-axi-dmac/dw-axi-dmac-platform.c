@@ -435,8 +435,6 @@ static void axi_chan_block_xfer_start(struct axi_dma_chan *chan,
 		return;
 	}
 
-	axi_dma_enable(chan->chip);
-
 	config.dst_multblk_type = DWAXIDMAC_MBLK_TYPE_LL;
 	config.src_multblk_type = DWAXIDMAC_MBLK_TYPE_LL;
 	config.tt_fc = DWAXIDMAC_TT_FC_MEM_TO_MEM_DMAC;
@@ -518,15 +516,18 @@ static int dma_chan_alloc_chan_resources(struct dma_chan *dchan)
 	struct axi_dma_chan *chan = dchan_to_axi_dma_chan(dchan);
 	int ret;
 
-	ret = pm_runtime_resume_and_get(chan->chip->dev);
-	if (ret < 0)
-		return ret;
+	if (chan->chip->is_zm7110) {
+		ret = pm_runtime_resume_and_get(chan->chip->dev);
+		if (ret < 0)
+			return ret;
+	}
 
 	/* ASSERT: channel is idle */
 	if (axi_chan_is_hw_enable(chan)) {
 		dev_err(chan2dev(chan), "%s is non-idle!\n",
 			axi_chan_name(chan));
-		pm_runtime_put(chan->chip->dev);
+		if (chan->chip->is_zm7110)
+			pm_runtime_put(chan->chip->dev);
 		return -EBUSY;
 	}
 
@@ -537,9 +538,15 @@ static int dma_chan_alloc_chan_resources(struct dma_chan *dchan)
 					  64, 0);
 	if (!chan->desc_pool) {
 		dev_err(chan2dev(chan), "No memory for descriptors\n");
-		pm_runtime_put(chan->chip->dev);
+		if (chan->chip->is_zm7110)
+			pm_runtime_put(chan->chip->dev);
 		return -ENOMEM;
 	}
+	/* A new memcpy client must not inherit a slave's handshake mode. */
+	if (chan->chip->is_zm7110)
+		chan->direction = DMA_MEM_TO_MEM;
+	else
+		pm_runtime_get(chan->chip->dev);
 	dev_vdbg(dchan2dev(dchan), "%s: allocating\n", axi_chan_name(chan));
 
 	return 0;
@@ -1143,7 +1150,8 @@ static void axi_chan_block_xfer_complete(struct axi_dma_chan *chan)
 		vchan_cookie_complete(vd);
 
 		/* Submit queued descriptors after processing the completed one */
-		axi_chan_start_first_queued(chan);
+		if (chan->chip->is_zm7110)
+			axi_chan_start_first_queued(chan);
 	}
 
 out:
@@ -1164,18 +1172,26 @@ static irqreturn_t dw_axi_dma_interrupt(int irq, void *dev_id)
 	/* Poll, clear and process every channel interrupt status */
 	for (i = 0; i < dw->hdata->nr_channels; i++) {
 		chan = &dw->chan[i];
-		spin_lock(&chan->vc.lock);
+		if (chip->is_zm7110)
+			spin_lock(&chan->vc.lock);
 		status = axi_chan_irq_read(chan);
 		axi_chan_irq_clear(chan, status);
 
 		dev_vdbg(chip->dev, "%s %u IRQ status: 0x%08x\n",
 			axi_chan_name(chan), i, status);
 
-		if (status & DWAXIDMAC_IRQ_ALL_ERR)
-			axi_chan_handle_err(chan, status);
-		else if (status & DWAXIDMAC_IRQ_DMA_TRF)
-			axi_chan_block_xfer_complete(chan);
-		spin_unlock(&chan->vc.lock);
+		if (status & (DWAXIDMAC_IRQ_ALL_ERR | DWAXIDMAC_IRQ_DMA_TRF)) {
+			if (!chip->is_zm7110)
+				spin_lock(&chan->vc.lock);
+			if (status & DWAXIDMAC_IRQ_ALL_ERR)
+				axi_chan_handle_err(chan, status);
+			else
+				axi_chan_block_xfer_complete(chan);
+			if (!chip->is_zm7110)
+				spin_unlock(&chan->vc.lock);
+		}
+		if (chip->is_zm7110)
+			spin_unlock(&chan->vc.lock);
 	}
 
 	/* Re-enable interrupts */
@@ -1197,11 +1213,11 @@ static int dma_chan_terminate_all(struct dma_chan *dchan)
 
 	ret = readl_poll_timeout_atomic(chan->chip->regs + DMAC_CHEN, val,
 					!(val & chan_active), 1000, 50000);
-	if (ret) {
+	if (ret == -ETIMEDOUT)
 		dev_warn(dchan2dev(dchan),
 			 "%s failed to stop\n", axi_chan_name(chan));
+	if (ret && chan->chip->is_zm7110)
 		return ret;
-	}
 
 	if (chan->direction != DMA_MEM_TO_MEM)
 		dw_axi_dma_set_hw_channel(chan, false);
@@ -1210,7 +1226,8 @@ static int dma_chan_terminate_all(struct dma_chan *dchan)
 
 	spin_lock_irqsave(&chan->vc.lock, flags);
 
-	axi_chan_irq_clear(chan, DWAXIDMAC_IRQ_ALL);
+	if (chan->chip->is_zm7110)
+		axi_chan_irq_clear(chan, DWAXIDMAC_IRQ_ALL);
 	vchan_get_all_descriptors(&chan->vc, &head);
 
 	chan->cyclic = false;
@@ -1503,6 +1520,8 @@ static int dw_probe(struct platform_device *pdev)
 		return PTR_ERR(chip->regs);
 
 	flags = (uintptr_t)of_device_get_match_data(&pdev->dev);
+	chip->is_zm7110 = of_device_is_compatible(pdev->dev.of_node,
+					       "starsix,zm7110-axi-dma");
 	if (flags & AXI_DMA_FLAG_HAS_APB_REGS) {
 		chip->apb_regs = devm_platform_ioremap_resource(pdev, 1);
 		if (IS_ERR(chip->apb_regs))
@@ -1593,21 +1612,27 @@ static int dw_probe(struct platform_device *pdev)
 	dma_set_max_seg_size(&pdev->dev, MAX_BLOCK_SIZE);
 	platform_set_drvdata(pdev, chip);
 
-	pm_runtime_enable(chip->dev);
-
-	/*
-	 * We can't just call pm_runtime_get here instead of
-	 * pm_runtime_get_noresume + axi_dma_resume because we need
-	 * driver to work also without Runtime PM.
-	 */
-	pm_runtime_get_noresume(chip->dev);
+	if (!chip->is_zm7110) {
+		pm_runtime_enable(chip->dev);
+		pm_runtime_get_noresume(chip->dev);
+	}
 	ret = axi_dma_resume(chip);
-	if (ret < 0)
-		goto err_pm_disable;
+	if (ret < 0) {
+		if (!chip->is_zm7110)
+			pm_runtime_disable(chip->dev);
+		return ret;
+	}
 
+	if (chip->is_zm7110) {
+		ret = pm_runtime_set_active(chip->dev);
+		if (ret)
+			goto err_suspend;
+		pm_runtime_get_noresume(chip->dev);
+		pm_runtime_enable(chip->dev);
+	}
 	axi_dma_hw_init(chip);
-
-	pm_runtime_put(chip->dev);
+	if (!chip->is_zm7110)
+		pm_runtime_put(chip->dev);
 
 	ret = dmaenginem_async_device_register(&dw->dma);
 	if (ret)
@@ -1623,11 +1648,18 @@ static int dw_probe(struct platform_device *pdev)
 	dev_info(chip->dev, "DesignWare AXI DMA Controller, %d channels\n",
 		 dw->hdata->nr_channels);
 
+	if (chip->is_zm7110)
+		pm_runtime_put(chip->dev);
 	return 0;
 
 err_pm_disable:
 	pm_runtime_disable(chip->dev);
-
+	if (!chip->is_zm7110)
+		return ret;
+	pm_runtime_put_noidle(chip->dev);
+	pm_runtime_set_suspended(chip->dev);
+err_suspend:
+	axi_dma_suspend(chip);
 	return ret;
 }
 
@@ -1635,7 +1667,7 @@ static void dw_remove(struct platform_device *pdev)
 {
 	struct axi_dma_chip *chip = platform_get_drvdata(pdev);
 	struct dw_axi_dma *dw = chip->dw;
-	struct axi_dma_chan *chan;
+	struct axi_dma_chan *chan, *next;
 	u32 i;
 
 	/* Enable clk before accessing to registers */
@@ -1657,8 +1689,11 @@ static void dw_remove(struct platform_device *pdev)
 
 	of_dma_controller_free(chip->dev->of_node);
 
-	list_for_each_entry(chan, &dw->dma.channels, vc.chan.device_node)
+	list_for_each_entry_safe(chan, next, &dw->dma.channels, vc.chan.device_node) {
+		if (!chip->is_zm7110)
+			list_del(&chan->vc.chan.device_node);
 		tasklet_kill(&chan->vc.task);
+	}
 }
 
 static const struct dev_pm_ops dw_axi_dma_pm_ops = {
