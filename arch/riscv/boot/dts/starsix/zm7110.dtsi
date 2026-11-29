@@ -157,6 +157,18 @@
 			};
 		};
 
+		sysgpio: pinctrl@13040000 {
+			compatible = "starsix,zm7110-sys-pinctrl";
+			reg = <0x0 0x13040000 0x0 0x10000>;
+			clocks = <&syscrg ZM7110_SYSCLK_IOMUX_APB>;
+			resets = <&syscrg ZM7110_SYSRST_IOMUX_APB>;
+			interrupts = <86>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+			gpio-controller;
+			#gpio-cells = <2>;
+		};
+
 		uart0: serial@10000000 {
 			compatible = "starsix,zm7110-uart", "snps,dw-apb-uart";
 			reg = <0x0 0x10000000 0x0 0x10000>;
