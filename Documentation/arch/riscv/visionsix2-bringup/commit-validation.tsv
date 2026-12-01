@@ -1,0 +1,152 @@
+revision	dtc_input_validated_at	production_build	validation_build	production_ram_runs	test_config_ram_runs	source_overlay_ram_runs	recovered_identity_ram_runs	subject
+5c11d3eb63f90a14c64aa93b794031ba4c7c7048	5c11d3eb63f90a14c64aa93b794031ba4c7c7048	sbi-first-light	-	sbi-20261129-191110	-	-	-	riscv: starsix: isolate single-hart Linux first light
+e325eff6f2a274f8c4dd3ef7f42a858085cab98b	5c11d3eb63f90a14c64aa93b794031ba4c7c7048	-	-	-	-	-	-	dt-bindings: interrupt-controller: add ZM7110 PLIC
+0e8f36820d88fbfc4acde8b60255db6facfc0616	0e8f36820d88fbfc4acde8b60255db6facfc0616	-	-	-	-	-	-	riscv: dts: add minimal ZM7110 SoC and VisionSix2 board
+4f9a51335dc46f9514954f4e50f702d315202aa0	0e8f36820d88fbfc4acde8b60255db6facfc0616	fixed-clock-uart0-reproduction	-	-	-	-	fixed-20261129-230814	riscv: defconfig: add VisionSix2 minimal configuration
+2a3f1147537a3e1df6d0bcd125e861cef9fc6757	0e8f36820d88fbfc4acde8b60255db6facfc0616	-	-	-	-	-	-	dt-bindings: serial: add ZM7110 DW APB UART
+af61863e99c4338cc146a1c1d04c698ed2a39d0f	af61863e99c4338cc146a1c1d04c698ed2a39d0f	-	-	-	-	-	-	dt-bindings: clock: add ZM7110 SYSCRG and PLL
+e99a23e1f29d0244016acdf73beb547d986de0bc	af61863e99c4338cc146a1c1d04c698ed2a39d0f	-	-	-	-	-	-	clk: starsix: introduce shared ZM71x0 clock operations
+802da685ed7e77aa4d9ce447d91ab5e61cccc90c	af61863e99c4338cc146a1c1d04c698ed2a39d0f	-	-	-	-	-	-	clk: starsix: add the ZM7110 PLL provider
+90e86c24dfa0c6426c7922a84bcbef9150736a62	af61863e99c4338cc146a1c1d04c698ed2a39d0f	-	-	-	-	-	-	clk: starsix: add the ZM7110 SYSCRG provider
+b27b04aed91c3af819e5c38f03daa05449f837e4	af61863e99c4338cc146a1c1d04c698ed2a39d0f	-	-	-	-	-	-	reset: starsix: add ZM7110 reset provider
+d3231f9610f0917ea523f30dad7b6cc9d1b41a4d	d3231f9610f0917ea523f30dad7b6cc9d1b41a4d	-	-	-	-	-	-	riscv: dts: describe the ZM7110 system clock and reset tree
+17ef71acd985cdd8d1ea866ccfcc3e16e0c7f959	17ef71acd985cdd8d1ea866ccfcc3e16e0c7f959	-	-	-	-	-	-	riscv: dts: supply the VisionSix2 SYSCRG reference rates
+3d6f191fd577cc127401bad72b8f6df3a2f569c6	17ef71acd985cdd8d1ea866ccfcc3e16e0c7f959	-	-	-	-	-	-	riscv: defconfig: enable syscon and reset for UART0 clocks
+61e900a725318f8294b0649de53aec0280c36f3a	61e900a725318f8294b0649de53aec0280c36f3a	linux-clock-uart0	-	linux-clock-20261130-072059	-	-	-	riscv: dts: connect UART0 to ZM7110 clocks and resets
+979176267283a43d247a9ac6267477796e3e5ede	979176267283a43d247a9ac6267477796e3e5ede	-	-	-	-	-	-	dt-bindings: pinctrl: add ZM7110 system controller
+653507843916a8f2e7a61c2984c13dd128e9b473	979176267283a43d247a9ac6267477796e3e5ede	-	-	-	-	-	-	pinctrl: starsix: add ZM7110 system GPIO provider
+bb24551319fd83d94cab361e1d0112c5d814b9da	bb24551319fd83d94cab361e1d0112c5d814b9da	-	-	-	-	-	-	riscv: dts: describe the ZM7110 system GPIO controller
+99cf18b7c5ea7af15f75092daddff64168572211	99cf18b7c5ea7af15f75092daddff64168572211	-	-	-	-	-	-	riscv: dts: wire the VisionSix2 GPIO restart line
+2b82451f74d70c7d4bc237ea8ba8a1462bedcb54	99cf18b7c5ea7af15f75092daddff64168572211	gpio-restart	-	gpio-restart-20261130-073029	-	-	-	riscv: defconfig: enable GPIO restart on VisionSix2
+186c42aa38691b8e5dae7863b5c1a08143bbfb38	186c42aa38691b8e5dae7863b5c1a08143bbfb38	-	-	-	-	-	-	riscv: dts: describe all four ZM7110 U74 harts
+95995784a64befe776aae63609feee23eb703e1f	186c42aa38691b8e5dae7863b5c1a08143bbfb38	four-hart-smp	-	smp-20261130-073137	-	-	-	riscv: defconfig: enable four-hart SMP on VisionSix2
+5675d6d5e71345e53ef1ac23a612205bfbe067b5	186c42aa38691b8e5dae7863b5c1a08143bbfb38	-	-	-	-	-	-	Documentation: riscv: describe VisionSix2 staged bring-up
+5dda20f48910d2cb4923ea1968f59189a859a75f	186c42aa38691b8e5dae7863b5c1a08143bbfb38	-	-	-	-	-	-	[S02] dt-bindings: cache: add ZM7110 composable cache
+faf6bca6b12249e1b314057b82cb29613ea366fb	186c42aa38691b8e5dae7863b5c1a08143bbfb38	-	-	-	-	-	-	[S02] cache: starsix: add ZM7110 composable cache driver
+53d16c462487abf53b0e95fb49dcf80c751eb578	53d16c462487abf53b0e95fb49dcf80c751eb578	-	-	-	-	-	-	[S02] riscv: dts: add ZM7110 composable cache node
+5022d00f59783a9d63346f8884e737c1484c342c	53d16c462487abf53b0e95fb49dcf80c751eb578	-	-	-	-	-	-	[S02] riscv: defconfig: enable ZM7110 composable cache
+1e66da1a1127b034fc12d66735136418603ac019	1e66da1a1127b034fc12d66735136418603ac019	s2-cache	s2-cache-fix	s2-cache-20261130-202307	-	s2-cache-fix-20261130-212123	-	[S02] riscv: dts: fix ZM7110 cache interrupt wiring
+afa21ff344007e5a2388108b9b9ef4a36ee6ca40	1e66da1a1127b034fc12d66735136418603ac019	-	-	-	-	-	-	[S04] dt-bindings: clock: add ZM7110 AONCRG
+94e2cc95a3f1045fe6dadeb53deb0fcb2da580f6	1e66da1a1127b034fc12d66735136418603ac019	-	-	-	-	-	-	[S04] clk: starsix: add ZM7110 always-on provider
+6166c02b6e98f20f02a6b6153682911611ff1f7a	6166c02b6e98f20f02a6b6153682911611ff1f7a	-	-	-	-	-	-	[S04] riscv: dts: add ZM7110 always-on clock node
+54a871af40f3f3eba9a176ccfc5643a6df53791e	54a871af40f3f3eba9a176ccfc5643a6df53791e	-	-	-	-	-	-	[S04] riscv: dts: supply the AON RTC oscillator rate
+cb712506c08a9db7bbb03e9eeeeec0c5e1a450c0	54a871af40f3f3eba9a176ccfc5643a6df53791e	s4-aon	-	s4-aon-20261130-202459	-	-	-	[S04] riscv: defconfig: enable ZM7110 always-on clocks
+da6ef8937acb719295070563c8b3a8b82d82f6f1	da6ef8937acb719295070563c8b3a8b82d82f6f1	-	-	-	-	-	-	[S05] riscv: dts: describe ZM7110 I2C controllers
+7c5be7737fb05cb23387e882d7f8558b4be43695	da6ef8937acb719295070563c8b3a8b82d82f6f1	-	-	-	-	-	-	[S05] riscv: defconfig: enable DesignWare I2C support
+385d49f8423797c200423f6726689e039b7d06ec	385d49f8423797c200423f6726689e039b7d06ec	s5-i2c	-	s5-i2c-20261130-223513	-	-	-	[S05] riscv: dts: enable VisionSix2 I2C5 bus
+da8cfc342b272836960c9e492bce579a8224ca66	385d49f8423797c200423f6726689e039b7d06ec	-	-	-	-	-	-	[S06] riscv: defconfig: enable AXP15060 regulator support
+612a7f841aa22dfcb4c63776f3ef238f6091c038	612a7f841aa22dfcb4c63776f3ef238f6091c038	s6-pmic	-	s6-pmic-20261130-223535	-	-	-	[S06] riscv: dts: add VisionSix2 AXP15060 regulators
+3738ea19e8853d24a548d31f2eeb2d072bb516a6	612a7f841aa22dfcb4c63776f3ef238f6091c038	-	-	-	-	-	-	[S07] dt-bindings: mmc: add ZM7110 DW MMC
+f5d40b35d8a98ffde5c0c3c794f02be36474db6f	612a7f841aa22dfcb4c63776f3ef238f6091c038	-	-	-	-	-	-	[S07] mmc: dw_mmc: add ZM7110 host driver
+2ba578ab730f2027eaf5ca9540b38e000a903dd1	2ba578ab730f2027eaf5ca9540b38e000a903dd1	-	-	-	-	-	-	[S07] riscv: dts: describe ZM7110 MMC controllers
+c3384ba968b1e828bf1349a0f9e530e420c1cb31	2ba578ab730f2027eaf5ca9540b38e000a903dd1	-	-	-	-	-	-	[S07] riscv: defconfig: enable ZM7110 MMC storage
+d77a6c63b212b348e606b773b865935fbf927982	d77a6c63b212b348e606b773b865935fbf927982	-	-	-	-	-	-	[S07] riscv: dts: enable VisionSix2 SD card slot
+ffb7e7373e89863dff3ebf2b07587b1193e40983	d77a6c63b212b348e606b773b865935fbf927982	s7-mmc	-	s7-mmc-20261130-223557	-	-	-	[S07] riscv: defconfig: enable ext4 root filesystem
+71fa69adf0b5727e17f7cbb857eeef2dfb97515e	d77a6c63b212b348e606b773b865935fbf927982	-	-	-	-	-	-	[S08] dt-bindings: net: add ZM7110 DWMAC
+ddef0486b2b38f23dd0e542468b1347fcac61cb2	d77a6c63b212b348e606b773b865935fbf927982	-	-	-	-	-	-	[S08] net: stmmac: add ZM7110 GMAC driver
+5f97012136fd384ed3983d0ffa19a89c80745d8c	5f97012136fd384ed3983d0ffa19a89c80745d8c	-	-	-	-	-	-	[S08] riscv: dts: describe ZM7110 GMAC controllers
+c3ce4b2af5520892402717c97d2c6f32f6cb6834	5f97012136fd384ed3983d0ffa19a89c80745d8c	-	-	-	-	-	-	[S08] riscv: defconfig: enable VisionSix2 Ethernet
+c463f79f494df868f7a1610a9058622cf25e7126	c463f79f494df868f7a1610a9058622cf25e7126	s8-enable	-	s8-enable-20261130-224721,s8-enable-20261201-072850,s8-enable-20261201-073541,s8-enable-20261201-073900	-	-	-	[S08] riscv: dts: enable VisionSix2 GMAC ports
+cef3bf743317a62470bfdde2623b63b578635a0f	cef3bf743317a62470bfdde2623b63b578635a0f	s8-timing	-	s8-timing-20261201-073958	-	-	-	[S08] riscv: dts: fix VisionSix2 GMAC1 RGMII timing
+c02e08d83251ccde5b37df04a799e10d22d84512	cef3bf743317a62470bfdde2623b63b578635a0f	s8-phy-clock	-	s8-phy-clock-20261201-074053	-	-	-	[S08] clk: starsix: keep GMAC PHY clock enabled
+73709e8ad95d692c049134479e8d936bad2893f4	cef3bf743317a62470bfdde2623b63b578635a0f	s8-dma-reset	s8-dma-cache-config	s8-dma-reset-20261201-074148,s8-dma-reset-20261201-194952	s8-dma-cache-config-20261201-074243	-	-	[S08] net: stmmac: fix ZM7110 DMA reset sequence
+f79215dc9fffc82eedd164508f92da0578005316	cef3bf743317a62470bfdde2623b63b578635a0f	-	-	-	-	-	-	[S13] dt-bindings: clock: add ZM7110 STGCRG
+38418548f2c4529d919e4452caa2b9fed99f6207	cef3bf743317a62470bfdde2623b63b578635a0f	-	-	-	-	-	-	[S13] clk: starsix: add ZM7110 STG provider
+4273b413e0177b15b796ca2aae023237022fb3aa	cef3bf743317a62470bfdde2623b63b578635a0f	-	-	-	-	-	-	[S09] phy: starsix: add ZM7110 PCIe PHY provider
+4cd43b31c663c4d82ada58bdf66a41e22ea261f0	cef3bf743317a62470bfdde2623b63b578635a0f	-	-	-	-	-	-	[S09] PCI: plda: add ZM7110 host controller
+ae0b085bce5fc00ddaa3ebfccd16a3f35ee9f902	ae0b085bce5fc00ddaa3ebfccd16a3f35ee9f902	-	-	-	-	-	-	[S09] dt-bindings: pinctrl: add ZM7110 PCIe signals
+047777c1f93124ecd7aba3d477cf7ab93f5a21b6	047777c1f93124ecd7aba3d477cf7ab93f5a21b6	-	-	-	-	-	-	[S13] riscv: dts: add ZM7110 STG clock node
+8ce87508aadce7719332a6b731e0c4242ceb6c00	8ce87508aadce7719332a6b731e0c4242ceb6c00	-	-	-	-	-	-	[S09] riscv: dts: describe ZM7110 PCIe PHY and host fabric
+3ed8e300cab6fcf9714f88f4c4ddf54ad74132a2	3ed8e300cab6fcf9714f88f4c4ddf54ad74132a2	-	-	-	-	-	-	[S09] riscv: dts: add VisionSix2 PCIe0 pin group
+f1f61d0fd573bb9cd98509032dc93a1fc5707b28	3ed8e300cab6fcf9714f88f4c4ddf54ad74132a2	s13-stg	-	s13-stg-20261130-212211	-	-	-	[S13] riscv: defconfig: enable ZM7110 STG clocks
+92b3df7cced0b19415448c59fe27b40ac4fe44be	3ed8e300cab6fcf9714f88f4c4ddf54ad74132a2	-	-	-	-	-	-	[S09] riscv: defconfig: enable ZM7110 PCIe host and PHY
+e8be6bd0d6d71637b5b6edc5858f330478538f29	e8be6bd0d6d71637b5b6edc5858f330478538f29	s9-pcie	-	s9-pcie-20261130-212556	-	-	-	[S09] riscv: dts: enable VisionSix2 PCIe0 slot
+21c9ba465086e73b6936275dc020635be7e8df4b	e8be6bd0d6d71637b5b6edc5858f330478538f29	-	-	-	-	-	-	[S20] riscv: defconfig: enable VL805 xHCI storage
+ffb19f6dbc09449bf107f80a4d55e10572255c1b	e8be6bd0d6d71637b5b6edc5858f330478538f29	s20-usb	-	s20-usb-20261130-212621	-	-	-	[S20] PCI: starsix: fix runtime PM and remove lifecycle
+701c250f8cfb0ecae366c4504ad98ee4948c2cac	701c250f8cfb0ecae366c4504ad98ee4948c2cac	-	-	-	-	-	-	[S14] pmdomain: add ZM7110 media PMU support
+33ea56a5e2a11f020998e47a72cd824f267414ca	701c250f8cfb0ecae366c4504ad98ee4948c2cac	-	-	-	-	-	-	[S14] clk: starsix: add ZM7110 ISP provider
+6adf313ceed2296125d5431dac14515548309f7d	701c250f8cfb0ecae366c4504ad98ee4948c2cac	-	-	-	-	-	-	[S15] clk: starsix: add ZM7110 VOUT provider
+0357efa15607c7ca646f0813a0370a043d212ade	701c250f8cfb0ecae366c4504ad98ee4948c2cac	-	-	-	-	-	-	[S14] clk: starsix: register ZM7110 ISP provider
+0c7f3b373177b9a1a24f9291ab1cba58756acb0d	701c250f8cfb0ecae366c4504ad98ee4948c2cac	-	-	-	-	-	-	[S15] clk: starsix: register ZM7110 VOUT provider
+1f079dddc6c9f1c68b46b334b00e9bec929d40e4	1f079dddc6c9f1c68b46b334b00e9bec929d40e4	-	-	-	-	-	-	[S14] riscv: dts: add ZM7110 media power controller
+70ba0f85fe48c2de2e2624d3c2e4054d177f07fa	70ba0f85fe48c2de2e2624d3c2e4054d177f07fa	-	-	-	-	-	-	[S14] riscv: dts: describe the ISP DVP reference clock
+b255019084bcc8f36b477689b85ee24cbce90f1e	b255019084bcc8f36b477689b85ee24cbce90f1e	-	-	-	-	-	-	[S14] riscv: dts: set the VisionSix2 DVP reference rate
+295b68e299dcaec3760c845f17c52de856622ef1	295b68e299dcaec3760c845f17c52de856622ef1	-	-	-	-	-	-	[S14] riscv: dts: add ZM7110 ISP clock domain
+2cef37fd0a8c79930fd576638f9027aa201a982c	2cef37fd0a8c79930fd576638f9027aa201a982c	-	-	-	-	-	-	[S15] riscv: dts: describe the HDMI pixel reference clock
+523c9462ef100d681465a65997daf4f582f64685	523c9462ef100d681465a65997daf4f582f64685	-	-	-	-	-	-	[S15] riscv: dts: set the VisionSix2 HDMI pixel reference rate
+65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	-	-	-	-	-	-	[S15] riscv: dts: add ZM7110 VOUT clock domain
+39e515b437effde21ee2f03737d63709c721c576	65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	-	-	-	-	-	-	[S14] riscv: defconfig: enable the shared media PMU
+037e9c76d4c053ac1579637777a1a8bc4ab406f0	65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	-	-	-	-	-	-	[S14] riscv: defconfig: enable ZM7110 ISP clocks
+bf8513e56a5540328101380b8277b3f2f44cf8ac	65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	media-pre	-	media-pre-20261130-213237	-	-	-	[S15] riscv: defconfig: enable ZM7110 VOUT clocks
+705d28dbdb0601ee26fdf6b088e1174e8ee09b0c	65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	s14-isp	-	s14-isp-20261130-213303	-	-	-	[S14] clk: starsix: fix ISP runtime PM probe failure
+f31f1a798de94ed695d3eb463c960353d9705bce	65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	s15-vout	-	s15-vout-20261130-213328	-	-	-	[S15] clk: starsix: fix VOUT runtime PM probe failure
+6715a2e9c708407189c29f01f0e98f8b50bdcb40	65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	-	-	-	-	-	-	[S11] dt-bindings: pinctrl: add ZM7110 AON controller
+96e7f4cb2315e7a650c26f8e7ee4bef71aa5907f	65d0e1b9569abe06dda3271c4b37f6dd3e7aacc5	-	-	-	-	-	-	[S11] pinctrl: starsix: add ZM7110 AON GPIO provider
+c82517dc28a2466158ac36e57eee39fd27607ebf	c82517dc28a2466158ac36e57eee39fd27607ebf	s11-aon-gpio	-	s11-aon-gpio-20261201-072312,s11-aon-gpio-20261201-072716	-	-	-	[S11] riscv: dts: add ZM7110 AON GPIO node
+6c35e48ef55d369b33aed9a3eba3165eb468a373	6c35e48ef55d369b33aed9a3eba3165eb468a373	-	-	-	-	-	-	[S12] riscv: dts: add VisionSix2 status LED
+c55da85512c929ab8b42c2397b973a67b52e812f	6c35e48ef55d369b33aed9a3eba3165eb468a373	s12-led	-	s12-led-20261201-072339	-	-	-	[S12] riscv: defconfig: enable GPIO LED trigger
+2f88d08e494f0afe0dc245fe7c51b4658ee172ac	6c35e48ef55d369b33aed9a3eba3165eb468a373	-	-	-	-	-	-	[S16] dt-bindings: watchdog: add ZM7110 controller
+cd47eda475d7afe76df1fe5b43ae16ecd8566408	6c35e48ef55d369b33aed9a3eba3165eb468a373	-	-	-	-	-	-	[S16] watchdog: starsix: add ZM7110 driver
+9729e6151a87afd84668742a3ca08f19a54edb49	9729e6151a87afd84668742a3ca08f19a54edb49	-	-	-	-	-	-	[S16] riscv: dts: add ZM7110 watchdog node
+8481a85eaba13b0aa84a1961a080abbb96219da4	9729e6151a87afd84668742a3ca08f19a54edb49	-	-	-	-	-	-	[S17] dt-bindings: rtc: add ZM7110 calendar
+24968f541fb1b72e4c635442f53240c46b39f0bb	9729e6151a87afd84668742a3ca08f19a54edb49	-	-	-	-	-	-	[S17] rtc: starsix: add ZM7110 calendar driver
+e1e2e78e7f0a9f919da49c420e5d79d9732e9a74	e1e2e78e7f0a9f919da49c420e5d79d9732e9a74	-	-	-	-	-	-	[S17] riscv: dts: add ZM7110 RTC node
+2783187ebadc5f63f11ba8cbf163bcb456a9a8bc	e1e2e78e7f0a9f919da49c420e5d79d9732e9a74	s16-watchdog	-	s16-watchdog-20261201-072537,s16-watchdog-20261201-072743	-	-	-	[S16] riscv: defconfig: enable ZM7110 watchdog
+46889728f3d755267fd33cbb8fe3c8b50cde4eeb	e1e2e78e7f0a9f919da49c420e5d79d9732e9a74	s17-rtc	-	s17-rtc-20261201-072408,s17-rtc-20261201-201209	-	-	-	[S17] riscv: defconfig: enable ZM7110 RTC
+a16bcf78d8e82e05b89239ce3563564772b16705	a16bcf78d8e82e05b89239ce3563564772b16705	-	-	-	-	-	-	[S18] riscv: dts: add ZM7110 pin function definitions
+6df9f5d1fbb77791864ddf2ae84c2adbdebc543e	a16bcf78d8e82e05b89239ce3563564772b16705	-	-	-	-	-	-	[S18] spi: pl022: support ZM7110 AMBA reset handling
+40ab2e5ddc9acebf440bae00af085044a18c0aa9	40ab2e5ddc9acebf440bae00af085044a18c0aa9	-	-	-	-	-	-	[S18] riscv: dts: enable VisionSix2 SPI0 loopback stage
+8b0f6dbbc8aec91319e493b029ae7451ac2a81dc	40ab2e5ddc9acebf440bae00af085044a18c0aa9	s18-spi	-	s18-spi-20261130-225411	-	-	-	[S18] riscv: defconfig: enable PL022 SPI master
+3c20d5bce71a7e7849796bba4410321b780c7fa6	40ab2e5ddc9acebf440bae00af085044a18c0aa9	-	-	-	-	-	-	[S19] dt-bindings: spi: add ZM7110 Cadence QSPI
+2f36b9e83a101a63d0be37b221b589eb8d34bda3	40ab2e5ddc9acebf440bae00af085044a18c0aa9	-	-	-	-	-	-	[S19] spi: cadence: add ZM7110 QSPI support
+bfbde5d4d23f25ec567938009274d91c944d26b4	bfbde5d4d23f25ec567938009274d91c944d26b4	-	-	-	-	-	-	[S19] riscv: dts: add ZM7110 QSPI controller
+9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	-	-	-	-	-	-	[S19] riscv: dts: enable VisionSix2 SPI NOR
+cb716dbc145e71924cd800b458d7aeffc0092349	9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	-	-	-	-	-	-	[S19] spi: cadence: claim named QSPI interface clocks
+668784f30f71191d6116b58b39f5814ca8c021c9	9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	-	-	-	-	-	-	[S19] spi: cadence: fix ZM7110 remove and reprobe
+70067c821bca5e85456a79190c78bff41f51270a	9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	-	-	-	-	-	-	[S19] spi: cadence: scope ZM7110 lifecycle handling to ZM7110
+cce091db6e286557bbf60c71367fe92b9340f7e0	9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	s19-qspi	-	s19-qspi-20261130-225511,s19-qspi-20261201-072816	-	-	-	[S19] riscv: defconfig: enable QSPI NOR storage
+fd471cdbed1190c33a3dc85f7fc4efbdf30445e4	9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	-	-	-	-	-	-	[S31] dt-bindings: rng: add ZM7110 TRNG
+7f6bfe4b18c31cecd64fb55d4d9ac20f0ab09066	9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	-	-	-	-	-	-	[S31] hwrng: starsix: add ZM7110 TRNG driver
+61e0c817582598c41a0cae2ccbdfd1a5c5823eb9	9cc52fc207cc53ef51932f6ecdab2d4d9cc0e81c	-	-	-	-	-	-	[S31] hwrng: clean up failed device registration
+788327e895345b6b87cc5a8f7ebf723f8025c8ba	788327e895345b6b87cc5a8f7ebf723f8025c8ba	-	-	-	-	-	-	[S31] riscv: dts: add ZM7110 TRNG node
+4c48499253980de2d60b06809f65b023b45c3da0	788327e895345b6b87cc5a8f7ebf723f8025c8ba	-	-	-	-	-	-	[S33] dt-bindings: hwmon: add ZM7110 temperature sensor
+d61de5641b39c475bc233246a5c8ecca6802f6b8	788327e895345b6b87cc5a8f7ebf723f8025c8ba	-	-	-	-	-	-	[S33] hwmon: starsix: add ZM7110 temperature driver
+39f7230b25e54891d6342b2d847005a5639bc21e	39f7230b25e54891d6342b2d847005a5639bc21e	-	-	-	-	-	-	[S33] riscv: dts: add ZM7110 temperature sensor node
+e9cbcb10d9cf74a759fe20bf536bf6b629f8cc8a	39f7230b25e54891d6342b2d847005a5639bc21e	s31-trng	-	s31-trng-20261201-072439,s31-trng-20261201-201255	-	-	-	[S31] riscv: defconfig: enable ZM7110 TRNG
+f6277d03efa2703eb6648692b80a09dae4081458	39f7230b25e54891d6342b2d847005a5639bc21e	s33-temp	-	s33-temp-20261201-072506,s33-temp-20261201-201846	-	-	-	[S33] riscv: defconfig: enable ZM7110 temperature sensor
+b5f5027e8269103accfaa381ac50fe9e34abd23f	39f7230b25e54891d6342b2d847005a5639bc21e	-	-	-	-	-	-	[S35] dt-bindings: dma: add ZM7110 AXI DMA
+53c83230d0381808ff07b724fc7a9a3c36a8e420	39f7230b25e54891d6342b2d847005a5639bc21e	-	-	-	-	-	-	[S35] dma: dw-axi-dmac: add ZM7110 lifecycle support
+270fe8b77b82b9a4eb9e265dfca24689f07f8828	39f7230b25e54891d6342b2d847005a5639bc21e	-	-	-	-	-	-	[S35] dt-bindings: dma: add ZM7110 secure PL08x
+678f801403d23007cbb7369a98b5ca98c788a991	39f7230b25e54891d6342b2d847005a5639bc21e	-	-	-	-	-	-	[S35] dma: pl08x: support ZM7110 secure DMA
+311a36ca45196a61d538c41508767e30bad255fc	39f7230b25e54891d6342b2d847005a5639bc21e	-	-	-	-	-	-	[S35] dma: pl08x: isolate ZM7110 runtime behavior
+983ae5ec52377ca447c736090254dbbc0b2439af	983ae5ec52377ca447c736090254dbbc0b2439af	-	-	-	-	-	-	[S35] riscv: dts: add ZM7110 secure DMA node
+3c9ba5c7ed1bda90c8c493b60393434886264b2d	3c9ba5c7ed1bda90c8c493b60393434886264b2d	-	-	-	-	-	-	[S35] riscv: dts: add ZM7110 AXI DMA node
+910d53ad10efa1e97c04807464b8cba069e31a5e	3c9ba5c7ed1bda90c8c493b60393434886264b2d	-	-	-	-	-	-	[S35] riscv: defconfig: enable ZM7110 AXI DMA
+b61d7e99a3df1d5116c7dd69c6376b9f90f5dd55	3c9ba5c7ed1bda90c8c493b60393434886264b2d	-	s35-pre	-	s35-pre-20261130-215319,s35-pre-20261130-220019,s35-pre-20261130-220926	-	-	[S35] riscv: defconfig: enable ZM7110 secure DMA
+02728867a880ef9a3c13b9565a39dcf070183902	3c9ba5c7ed1bda90c8c493b60393434886264b2d	-	s35-queue	-	s35-queue-20261130-215346,s35-queue-20261130-220045,s35-queue-20261130-220229	-	-	[S35] dma: dw-axi-dmac: start the next queued transfer on completion
+6b3d4270cd54c73ed6537a53acc42d9a59823519	3c9ba5c7ed1bda90c8c493b60393434886264b2d	-	s35-remove	-	s35-remove-20261130-215411,s35-remove-20261130-220110	-	-	[S35] dma: dw-axi-dmac: preserve channel list ownership on remove
+da05a8ff212d1a3d6dbdd68f0ed09f80a70798c1	3c9ba5c7ed1bda90c8c493b60393434886264b2d	-	s35-final	-	s35-final-20261130-215254,s35-final-20261130-220136	-	-	[S35] dma: dw-axi-dmac: isolate ZM7110 runtime behavior
+4dabcbd69281d4dc0a49b1bdf21334beac68b368	3c9ba5c7ed1bda90c8c493b60393434886264b2d	-	-	-	-	-	-	[S30] dt-bindings: crypto: add ZM7110 engine
+1af0b5715813f44100dd7dd0508b20f15f00ebab	3c9ba5c7ed1bda90c8c493b60393434886264b2d	-	-	-	-	-	-	[S30] crypto: starsix: add ZM7110 hardware engine
+fbabb2ce2a5a84bb7cbf2549cf53a7fdb907a8f7	fbabb2ce2a5a84bb7cbf2549cf53a7fdb907a8f7	-	-	-	-	-	-	[S30] riscv: dts: add ZM7110 crypto node
+28d2d141c8ba551de135396f262cda40589d738f	fbabb2ce2a5a84bb7cbf2549cf53a7fdb907a8f7	-	-	-	-	-	-	[S30] riscv: defconfig: enable ZM7110 crypto engine
+51b3330be470447c46e8a9da81a920cdc4f13c51	fbabb2ce2a5a84bb7cbf2549cf53a7fdb907a8f7	-	-	-	-	-	-	[S30] crypto: starsix: add runtime PM lifecycle
+eaa404ed3335f82461ccb156eb77fef86bddb856	fbabb2ce2a5a84bb7cbf2549cf53a7fdb907a8f7	-	s30-kat	-	-	s30-kat-20261130-215207	-	[S30] crypto: starsix: keep hash request state per request
+99346525dff80d4b5293d65948e9f9ef1818fd19	fbabb2ce2a5a84bb7cbf2549cf53a7fdb907a8f7	-	-	-	-	-	-	[S34] dt-bindings: can: add ZM7110 controller
+e149fd8c951c88d6de404f9d9bc0f3e93f52b74f	fbabb2ce2a5a84bb7cbf2549cf53a7fdb907a8f7	-	-	-	-	-	-	[S34] can: starsix: add ZM7110 controller driver
+e7fa70c4a7ef7f480caf9a6025bb8c8782b9728a	e7fa70c4a7ef7f480caf9a6025bb8c8782b9728a	-	-	-	-	-	-	[S34] riscv: dts: add ZM7110 CAN controllers
+e27c1b13e1f5f00cd7dc78c437d5fa854aae23a2	e27c1b13e1f5f00cd7dc78c437d5fa854aae23a2	-	-	-	-	-	-	[S34] riscv: dts: enable VisionSix2 CAN ports
+6376cf55ee8a5400b34bb57c8b3dddef76abf478	e27c1b13e1f5f00cd7dc78c437d5fa854aae23a2	s34-can	-	s34-can-20261201-073404,s34-can-20261201-074337	-	-	-	[S34] riscv: defconfig: enable ZM7110 CAN
+1135c3adfd23dedf71fcf1389a0e9e9e2c0ee709	e27c1b13e1f5f00cd7dc78c437d5fa854aae23a2	-	s22-dc-core	-	-	-	-	[S22] drm: verisilicon: add the ZM7110 DC8200 KMS core
+31f7cd9186f4f5aebaff83d60c6d92360d784a89	e27c1b13e1f5f00cd7dc78c437d5fa854aae23a2	-	-	-	-	-	-	[S22] drm: verisilicon: add virtual display capture
+ec25befcf37cc38bff57150b21ade0a0f60efb14	e27c1b13e1f5f00cd7dc78c437d5fa854aae23a2	-	-	-	-	-	-	[S22] drm: verisilicon: add display MMU support
+8c3a0fc29f56665a7e59253b32dc992e60ee0b36	e27c1b13e1f5f00cd7dc78c437d5fa854aae23a2	-	-	-	-	-	-	[S22] drm: verisilicon: add framebuffer decompression
+ac6ec33fa9f0db6eaf0b4b1cc160450b004de465	e27c1b13e1f5f00cd7dc78c437d5fa854aae23a2	-	s22-hdmi-tx	-	-	-	-	[S22] drm: verisilicon: add the Innosilicon HDMI transmitter
+a6bfdfde2437403a98ed7f689b42ccd1ecf29e8a	a6bfdfde2437403a98ed7f689b42ccd1ecf29e8a	-	-	-	-	-	-	[S22] riscv: dts: describe the disabled ZM7110 display engines
+81eac9eb61174d8adcad08b8d8f287db904f705a	81eac9eb61174d8adcad08b8d8f287db904f705a	-	s22-board-dt	-	-	-	-	[S22] riscv: dts: connect the VisionSix2 HDMI pipeline and supplies
+2d11b6e711cceeeefe0f8c03a33e26dae1b4c74a	81eac9eb61174d8adcad08b8d8f287db904f705a	s22-kms	-	s22-kms-20261130-222245	-	-	-	[S22] riscv: defconfig: enable DC8200 and HDMI KMS
+dc74c12c11dc039284e27544dad0cc8e9c3afb4d	81eac9eb61174d8adcad08b8d8f287db904f705a	s22-fbcon	-	s22-fbcon-20261130-222312	-	-	-	[S22] riscv: defconfig: enable the framebuffer console and terminal userspace
+1038752d52459c97d84488b79c995d4bd9a7283d	81eac9eb61174d8adcad08b8d8f287db904f705a	-	s24-pvr-config,s24-pvr-integration	-	-	s24-pvr-integration-20261130-222800,s24-pvr-integration-20261130-223111	-	drm/imagination: support ZM7110 firmware power lifecycle
+f0fc3da2c8abfa8b8e195bb1dc470604b6962007	81eac9eb61174d8adcad08b8d8f287db904f705a	-	-	-	-	-	-	[S25] ASoC: dmaengine: support per-open firmware DMA channels
+be317fb9a5843f2c198ddab5407844aeebfd1fcd	81eac9eb61174d8adcad08b8d8f287db904f705a	-	-	-	-	-	-	[S25] ASoC: starsix: add ZM7110 PWMDAC playback support
+42ebbeefea13b94522c087269dfd588ada6dfadb	42ebbeefea13b94522c087269dfd588ada6dfadb	s25-pwmdac	-	s25-pwmdac-20261201-073438,s25-pwmdac-20261201-074412	-	-	-	[S25] riscv: dts: enable VisionSix2 PWMDAC sound card
