@@ -1260,6 +1260,14 @@ config SPI_VIRTIO
 	  This driver can also be built as a module. If so, the module
 	  will be called spi-virtio.
 
+config CANGYAO_VIRTIO_SPI_TEST
+	bool "Cangyao virtio SPI test child"
+	depends on SPI_VIRTIO && SPI_SPIDEV
+	help
+	  Register one deterministic spi-sensor child on each virtio SPI
+	  controller. This is for the Cangyao QEMU/Linux evidence kernel only;
+	  production kernels should describe real SPI children from firmware.
+
 config SPI_XCOMM
 	tristate "Analog Devices AD-FMCOMMS1-EBZ SPI-I2C-bridge driver"
 	depends on I2C

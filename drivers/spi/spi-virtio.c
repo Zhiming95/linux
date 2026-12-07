@@ -320,6 +320,26 @@ static int virtio_spi_find_vqs(struct virtio_spi_priv *priv)
 	return 0;
 }
 
+#if IS_ENABLED(CONFIG_CANGYAO_VIRTIO_SPI_TEST)
+static int virtio_spi_register_test_child(struct spi_controller *ctrl)
+{
+	struct spi_board_info board_info = {
+		.modalias = "spi-sensor",
+		.max_speed_hz = 10000,
+		.chip_select = 0,
+	};
+	struct spi_device *spi;
+
+	spi = spi_new_device(ctrl, &board_info);
+	if (!spi)
+		return -ENODEV;
+
+	dev_info(&ctrl->dev, "registered Cangyao SPI test child %s\n",
+		 dev_name(&spi->dev));
+	return 0;
+}
+#endif
+
 /* Function must not be called before virtio_spi_find_vqs() has been run */
 static void virtio_spi_del_vq(void *data)
 {
@@ -362,6 +382,13 @@ static int virtio_spi_probe(struct virtio_device *vdev)
 	ret = devm_spi_register_controller(&vdev->dev, ctrl);
 	if (ret)
 		return dev_err_probe(&vdev->dev, ret, "Cannot register controller\n");
+
+#if IS_ENABLED(CONFIG_CANGYAO_VIRTIO_SPI_TEST)
+	ret = virtio_spi_register_test_child(ctrl);
+	if (ret)
+		return dev_err_probe(&vdev->dev, ret,
+				     "Cannot register Cangyao SPI test child\n");
+#endif
 
 	return 0;
 }
