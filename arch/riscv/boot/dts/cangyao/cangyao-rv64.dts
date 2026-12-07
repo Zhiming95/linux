@@ -73,14 +73,10 @@
  * Which of them the gate actually exercises is a separate matter, recorded
  * here so the two are not confused:
  *
- *  - i2c3 is the only adapter with a slave behind it, supplied on the QEMU
- *    command line (-device i2c-ddc,bus=i2c-bus.3, EDID responder at 0x50),
- *    so it is the only one whose transfers are driven from user space.
- *  - No SPI slave is described on any bus.  QEMU's PL022 model
- *    (hw/ssi/pl022.c) never drives chip-select, so an SSI peripheral such as
- *    m25p80 stays permanently selected (cs_polarity == SSI_CS_LOW with
- *    cs == 0) and cannot frame consecutive commands; spi-nor probing fails
- *    while parsing SFDP.  Only the controllers themselves are verified.
+	 *  - i2c0-5 each carry one TMP105 PVT substitute at address 0x48.  i2c3
+	 *    additionally carries the command-line EDID responder at address 0x50.
+	 *  - spi0 carries the default W25Q64.  GPIO4.0 supplies its active-low
+	 *    chip select because the PL022 model has no native chip-select output.
  */
 &i2c0 {
 	status = "okay";
